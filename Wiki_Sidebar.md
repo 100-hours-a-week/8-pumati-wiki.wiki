@@ -1,28 +1,28 @@
-# 🏠 KTB.log
+### 🏠 KTB.log
 - [Home](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki)
 - [Vision](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Vision)
 - [Roadmap](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Roadmap)
 - [Release Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Release%E2%80%90Planning)
 
-# 🌀 Agile
+### 🌀 Agile
 - [Sprint Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint-Planning)
 - [Sprint Backlog](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint-Backlog)
 
-# 📖 Wiki
+### 📖 Wiki
 - [🎨 Frontend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Frontend-Wiki)
 - [🛠 Backend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Backend-Wiki)
 - [🧠 AI Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/AI-Wiki)
 - [☁️ Cloud Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Cloud-Wiki)
 
-# 📌 Links
-### Projects
+### 📌 Links
+#### Projects
 - [Projects](https://github.com/orgs/100-hours-a-week/projects/132)
 
-### Docs
+#### Docs
 - [API Specification](https://docs.google.com/spreadsheets/d/1qNipjPk-KIijezN7nLtT1a6lQQy5DS0XM7w0wLd3mrw/edit?gid=1878554884#gid=1878554884)
 - [ERD](https://www.erdcloud.com/d/BJsqmWMQ5zSYXKwDc)
 - [TC, TS](https://docs.google.com/spreadsheets/d/171ZJF_AraQvtEfsj7IpYV0Js0QPmtnByIsjRzbSf-iI/edit?gid=0#gid=0)
 
-### Figma
+#### Figma
 - [Figjam](https://www.figma.com/board/NAOWrVZoBorF0dU5Ffwp8H/Untitled?node-id=0-1&p=f&t=kjhTnNqiqJDdS5my-0)
 - [Figma](https://www.figma.com/design/SwkbbTDC9QHACzvY0iljz8/KTB_log?node-id=2273-540548&p=f&t=K9tOGfkJwgJYuFnB-0)
