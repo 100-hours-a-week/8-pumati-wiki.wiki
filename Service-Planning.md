@@ -26,6 +26,11 @@ Q2. 사람들에게 왜 필요할까요? 3가지 적어주세요. | 1. 팀 프�
 </ol>
 
 <br><br>
+## 비지니스 모델
+<img width="1319" alt="image" src="https://github.com/user-attachments/assets/da6d200f-6684-4d25-b64e-aa31a8f7337e" />
+
+
+<br><br>
 ## 아이디어 구체화 (Idea Conceptualization)
 
 아이디어 | 내용 | 상태
