@@ -3,6 +3,7 @@
 - [Vision](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Vision)
 - [Roadmap](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Roadmap)
 - [Release Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Release%E2%80%90Planning)
+- [Service Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Service-Planning)
 
 ### 🌀 Agile
 - [Sprint Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Planning)
