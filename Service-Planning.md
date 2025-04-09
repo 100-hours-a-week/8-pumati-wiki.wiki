@@ -46,6 +46,26 @@ Q2. 사람들에게 왜 필요할까요? 3가지 적어주세요. | 1. 팀 프�
 | 팀 히스토리 정리 기능 | <li><strong>설명</strong>: 팀 위키 기반 개발 히스토리 정리 및 포스팅</li><li><strong>기능</strong>: git에 기재된 각 팀의 히스토리를 모아 홍보 자료로 활용.</li><li><strong>비고</strong>: V2 개발 시 진행 예정 | 아이디어 공유 완료, <em>업데이트사항 위키 AI백로그에  반영 필요.</em> |</li>
 </ul>
 
+<br><br>
+## 페르소나
+
+<div>
+  <img src="https://github.com/user-attachments/assets/8e071073-8cc9-43b9-b059-3583ecc27b7c" width="600"/>
+  <img src="https://github.com/user-attachments/assets/ea293947-e663-4831-9cd6-ba34de5260b6" width="600"/>
+</div>
+<br/>
+<div>
+  <img src="https://github.com/user-attachments/assets/4058d1fe-4a3a-4b31-9d47-333049a4233f" width="600"/>
+  <img src="https://github.com/user-attachments/assets/c037b81a-a879-467f-b2b8-679acb2da32b" width="600"/>
+</div>
+<br/>
+<div>
+  <img src="https://github.com/user-attachments/assets/d1db4fbc-6144-4eeb-a843-5bb79f82808d" width="600"/>
+  <img src="https://github.com/user-attachments/assets/dd7780ff-5a95-4490-986c-34b8924bdd84" width="600"/>
+</div>
+
+
+
 
 <br><br>
 ## 경쟁사 분석
