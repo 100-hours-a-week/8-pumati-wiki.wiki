@@ -5,8 +5,8 @@
 - [Release Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Release%E2%80%90Planning)
 
 ### 🌀 Agile
-- [Sprint Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint-Planning)
-- [Sprint Backlog](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint-Backlog)
+- [Sprint Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Planning)
+- [Sprint Backlog](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Backlog)
 
 ### 📖 Wiki
 - [🎨 Frontend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Frontend-Wiki)
