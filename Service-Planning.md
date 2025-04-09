@@ -1,3 +1,15 @@
+## 자료 조사(Research)
+
+신뢰도 | 조사 종류 | <strong>제목</strong> | 작성자 | 자료 작성 날짜 | <strong>내용</strong> | 생각 | 링크
+-- | -- | -- | -- | -- | -- | -- | --
+상 | 유사 서비스 조사 | jobcan - 회사 서비스 | jacky, vicky | 2025년 04월 04일 | <strong>출석 기능</strong>: 대규모 인사관리를 효율적으로 진행하는 기업을 조사하였음. | 얼굴인식기능 어려울 것으로 예상 | https://www.jobcankr.com/
+상 | 타겟 조사 | 통통통 - 학원 서비스 | jacky, vicky | 2025년 04월 04일 | <strong>출석 기능</strong>: 개인 출결 기록<br>알림 기능: 대량 문자 발송 알림 서비스<br><strong>디자인</strong>: 대시보드가 특히 매력적임.<p>| 사용자별 권한 부여 기능 중요 | <a href="https://www.tongtongtong.co.kr/home">https://www.tongtongtong.co.kr/home</a> |
+| 상 | 타겟 조사 | 출결 버스 | jacky, vicky | 2025년 04월 04일 | <strong>출석 기능:</strong> 개인 출결 기록, 학생별 상담 일지와 학습 일지 관리 지원<br><strong>디자인</strong>: 중요한 그래프 등에만 컬러를 넣은 깔끔한 디자인.</p><p>| 지인에게 메시지 보내기를 하면 재밌을 것으로 예상 | <a href="https://www.checkbuss.co.kr/">https://www.checkbuss.co.kr/</a> |
+| 중 | 시장 조사 | 시장의 성장추세 분석 | jacky, vicky | 2025년 04월 05일 | <strong>LMS 시장</strong>: 전세계 LMS 시장 규모는 약 233억 5천 달러로 평가되었으며, 이후에도 성장할 것으로 예상됨.<br><strong>지역별 시장 동향</strong>: 북미는 현재 가장 큰 시장 점유율을 보이고 있으며, 아시아 태평양에서 온라인 교육 수요가 증가하면서 빠른 성장률을 보이고 있다.<br><strong>현 LMS 서비스 보완 필요 사항</strong>: 학습자의 수준, 선호도, 학습 스타일을 세밀하게 반영하는 기능이 부족. 정확도나 적응도는 아직 제한적임. | lms시장의 성장세, 성공한 lms서비스등을 GPT를 통해 조사. 마지막 토글에 있는 현재 lms서비스의 부족한 점을 참고하여 기능을 추가하면 좋겠습니다. | <a href="https://www.cornerstoneondemand.com/">https://www.cornerstoneondemand.com/</a> |
+| 중 | AI 활용방안 조사 | AI의 활용 방안 | jacky, vicky | 2025년 04월 05일 | <strong>LMS서비스 보완점 기반 AI기능</strong>: 개인화 학습 아이템 추천, AI학습 코치/ 튜터, 자동 피드백 생성, 콘텐츠 요약 및 질문 생성, 실시간 학습 분석 대시보드  | LMS서비스에 AI를 도입할 수 있는 방법 기재. | - |
+| 상 | 유사 서비스 조사 | 디스콰이엇 | jacky, vicky | 2025년 04월 09일 | <strong>홍보 기능</strong>: 프로덕트 공유 기능. 사용자들은 자신이 개발 중이거나 완성한 제품을 플랫폼에 게시하여 다른 메이커들과 공유. 피드백을 받고, 개선에 활용 | 우리가 베이스로 삼아야 할 사이트. 거기에다 +a 를 가미하는 것이 중요 | <a href="http://disquiet.io/">disquiet.io/</a> |</p>
+
+<br><br>
 ## 문제 정의 (Problem Definition)
 
 질문 | 내용
