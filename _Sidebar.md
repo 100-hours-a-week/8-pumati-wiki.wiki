@@ -10,10 +10,10 @@
 - [Sprint Backlog](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Backlog)
 
 ### 📖 Wiki
-- [🎨 Frontend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Frontend-Wiki)
-- [🛠 Backend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Backend-Wiki)
-- [🧠 AI Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/AI-Wiki)
-- [☁️ Cloud Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Cloud-Wiki)
+- [Frontend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Frontend-Wiki)
+- [Backend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Backend-Wiki)
+- [AI Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/AI-Wiki)
+- [Cloud Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Cloud-Wiki)
 
 ### 📌 Links
 #### Projects
