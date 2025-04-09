@@ -49,20 +49,20 @@ Q2. 사람들에게 왜 필요할까요? 3가지 적어주세요. | 1. 팀 프�
 <br><br>
 ## 페르소나
 
-<div>
-  <img src="https://github.com/user-attachments/assets/8e071073-8cc9-43b9-b059-3583ecc27b7c" width="500"/>
-  <img src="https://github.com/user-attachments/assets/ea293947-e663-4831-9cd6-ba34de5260b6" width="500"/>
-</div>
-<br/>
-<div>
-  <img src="https://github.com/user-attachments/assets/4058d1fe-4a3a-4b31-9d47-333049a4233f" width="500"/>
-  <img src="https://github.com/user-attachments/assets/c037b81a-a879-467f-b2b8-679acb2da32b" width="500"/>
-</div>
-<br/>
-<div>
-  <img src="https://github.com/user-attachments/assets/d1db4fbc-6144-4eeb-a843-5bb79f82808d" width="500"/>
-  <img src="https://github.com/user-attachments/assets/dd7780ff-5a95-4490-986c-34b8924bdd84" width="500"/>
-</div>
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/8e071073-8cc9-43b9-b059-3583ecc27b7c" width="700"/></td>
+    <td><img src="https://github.com/user-attachments/assets/ea293947-e663-4831-9cd6-ba34de5260b6" width="700"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/4058d1fe-4a3a-4b31-9d47-333049a4233f" width="700"/></td>
+    <td><img src="https://github.com/user-attachments/assets/c037b81a-a879-467f-b2b8-679acb2da32b" width="700"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/d1db4fbc-6144-4eeb-a843-5bb79f82808d" width="700"/></td>
+    <td><img src="https://github.com/user-attachments/assets/dd7780ff-5a95-4490-986c-34b8924bdd84" width="700"/></td>
+  </tr>
+</table>
 
 
 
