@@ -1,4 +1,4 @@
-### 아이디어 구체화 (Idea Conceptualization)
+## 아이디어 구체화 (Idea Conceptualization)
 
 아이디어 | 내용 | 상태
 -- | -- | --
