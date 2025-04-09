@@ -1,4 +1,4 @@
-### 🏠 KTB.log
+### 🏠 Welcome
 - [Home](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki)
 - [Vision](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Vision)
 - [Roadmap](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Roadmap)
