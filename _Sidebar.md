@@ -1,19 +1,19 @@
 ### 🏠 Welcome
-- [Home](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki)
-- [Vision](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Vision)
-- [Roadmap](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Roadmap)
-- [Release Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Release%E2%80%90Planning)
-- [Service Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Service-Planning)
+- [Home](https://github.com/100-hours-a-week/2-pumati-wiki/wiki)
+- [Vision](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Vision)
+- [Roadmap](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Roadmap)
+- [Release Planning](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Release%E2%80%90Planning)
+- [Service Planning](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Service-Planning)
 
 ### 🌀 Agile
-- [Sprint Planning](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Planning)
-- [Sprint Backlog](https://github.com/100-hours-a-week/8-ktb-log-wiki/wiki/Sprint%E2%80%90Backlog)
+- [Sprint Planning](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Sprint%E2%80%90Planning)
+- [Sprint Backlog](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Sprint%E2%80%90Backlog)
 
 ### 📖 Wiki
-- [Frontend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Frontend-Wiki)
-- [Backend Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Backend-Wiki)
-- [AI Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/AI-Wiki)
-- [Cloud Wiki](https://github.com/100-hours-a-week/2-ktb-log-wiki/wiki/Cloud-Wiki)
+- [Frontend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Frontend-Wiki)
+- [Backend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Backend-Wiki)
+- [AI Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/AI-Wiki)
+- [Cloud Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Cloud-Wiki)
 
 ### 📌 Links
 #### Projects
