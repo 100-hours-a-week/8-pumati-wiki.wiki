@@ -1,5 +1,5 @@
 ### 🏠 Welcome
-- [Home](https://github.com/100-hours-a-week/2-pumati-wiki/wiki)
+- [Home](https://github.com/100-hours-a-week/8-pumati-wiki/wiki)
 - [Vision](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Vision)
 - [Roadmap](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Roadmap)
 - [Release Planning](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Release%E2%80%90Planning)
