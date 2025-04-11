@@ -38,14 +38,19 @@
 
 ## 팀원 소개
 
-| 이름 | 역할 | 주요 업무 |
-|------------------|------|------------|
-| jay.kwon | 백엔드 | Spring Boot 기반 API 서버 개발 |
-| gray.yoon | 프론트엔드 | UI 컴포넌트 개발, 인터랙션 로직 구현 |
-| jacky.kim | 클라우드 | AWS 아키텍처 설계, 보안 및 네트워크 구성 |
-| rowan.park | 클라우드 | CI/CD 구축(GitHub Actions), 무중단 배포 |
-| vicky.park | 인공지능 | AI 모델 개발, 학습 데이터 구축 |
-| anna.kim | 인공지능 | AI모델 개발, FastAPI 기반 API 서버 개발 |
+<table>
+  <tbody>
+    <tr>
+      <td align="center"><a href="https://github.com/account"><img src="https://avatars.githubusercontent.com/u/89019601?v=4" width="200px;" alt="profile_image"/><br /><sub><b>jay.kwon(권덕재)/풀스택(BE)</b></sub></a><br /></td>
+      <td align="center"><a href="https://github.com/GangHub1970"><img src="https://avatars.githubusercontent.com/u/104193739?v=4" width="200px;" alt="profile_image"/><br /><sub><b>gray.yoon(윤강)/풀스택(FE)</b></sub></a><br /></td>
+      <td align="center"><a href="https://github.com/Mr-Muji"><img src="https://avatars.githubusercontent.com/u/133631481?v=4" width="200px;" alt="profile_image"/><br /><sub><b>jacky.kim(김현식)/클라우드</b></sub></a><br /></td>
+    </tr>
+      <td align="center"><a href="https://github.com/sunnyanna0"><img src="https://avatars.githubusercontent.com/u/122611609?v=4" width="200px;" alt="profile_image"/><br /><sub><b>anna.kim(김민선)/AI</b></sub></a><br /></td>
+      <td align="center"><a href="https://github.com/PHBeen"><img src="https://avatars.githubusercontent.com/u/144670499?v=4" width="200px;" alt="profile_image"/><br /><sub><b>vicky.park(박효빈)/AI</b></sub></a><br /></td>
+      <td align="center"><a href="https://github.com/yeol2"><img src="https://avatars.githubusercontent.com/u/73146942?v=4" width="200px;" alt="profile_image"/><br /><sub><b>rowan.park(박열이)/클라우드</b></sub></a><br /></td>
+    </tr>
+  </tbody>
+</table>
 
 <br>
 
