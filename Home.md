@@ -41,7 +41,7 @@
 <table>
   <tbody>
     <tr>
-      <td align="center"><a href="https://github.com/account"><img src="https://avatars.githubusercontent.com/u/89019601?v=4" width="200px;" alt="profile_image"/><br /><sub><b>jay.kwon(권덕재)/풀스택(BE)</b></sub></a><br /></td>
+      <td align="center"><a href="https://github.com/juintination"><img src="https://avatars.githubusercontent.com/u/89019601?v=4" width="200px;" alt="profile_image"/><br /><sub><b>jay.kwon(권덕재)/풀스택(BE)</b></sub></a><br /></td>
       <td align="center"><a href="https://github.com/GangHub1970"><img src="https://avatars.githubusercontent.com/u/104193739?v=4" width="200px;" alt="profile_image"/><br /><sub><b>gray.yoon(윤강)/풀스택(FE)</b></sub></a><br /></td>
       <td align="center"><a href="https://github.com/Mr-Muji"><img src="https://avatars.githubusercontent.com/u/133631481?v=4" width="200px;" alt="profile_image"/><br /><sub><b>jacky.kim(김현식)/클라우드</b></sub></a><br /></td>
     </tr>
