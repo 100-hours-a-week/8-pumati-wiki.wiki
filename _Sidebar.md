@@ -10,10 +10,10 @@
 - [Sprint Backlog](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Sprint%E2%80%90Backlog)
 
 ### 📖 Wiki
-- [Frontend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Frontend-Wiki)
-- [Backend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Backend-Wiki)
-- [AI Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/AI-Wiki)
-- [Cloud Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Cloud-Wiki)
+- [Backend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Backend%E2%80%90Wiki)
+- [Frontend Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Frontend%E2%80%90Wiki)
+- [Cloud Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/Cloud%E2%80%90Wiki)
+- [AI Wiki](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/AI%E2%80%90Wiki)
 
 ### 📌 Links
 #### Projects
