@@ -1,4 +1,4 @@
-# 프로젝트 이름 Backend Wiki
+# 품앗이(Pumati) Backend Wiki
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](여기에_백엔드_레포_URL_삽입)
