@@ -17,7 +17,7 @@
 
 ### 📌 Links
 #### Projects
-- [Projects](https://github.com/orgs/100-hours-a-week/projects/132)
+- [Kanban Board](https://github.com/orgs/100-hours-a-week/projects/132)
 
 #### Docs
 - [API Specification](https://docs.google.com/spreadsheets/d/1qNipjPk-KIijezN7nLtT1a6lQQy5DS0XM7w0wLd3mrw/edit?gid=1878554884#gid=1878554884)
