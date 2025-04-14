@@ -1,3 +1,14 @@
+## 문제 정의 (Problem Definition)
+### 수강생 유저 저니맵
+<img width="1044" alt="image" src="https://github.com/user-attachments/assets/6f073181-1d8d-43a1-9d26-a3d5caa9dc78" />
+
+<br>
+
+### 일반 유저 저니맵
+<img width="1050" alt="image" src="https://github.com/user-attachments/assets/3975aed6-d837-4094-8a6e-91faae5e5bc4" />
+
+
+<br><br>
 ## 자료 조사(Research)
 
 신뢰도 | 조사 종류 | <strong>제목</strong> | 작성자 | 자료 작성 날짜 | <strong>내용</strong> | 생각 | 링크
