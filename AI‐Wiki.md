@@ -1,6 +1,11 @@
 # 품앗이(Pumati) AI Wiki
 
-<br>
+<img src="https://github.com/user-attachments/assets/af88622f-8fa0-4c8c-9cac-0da80280742d" alt="KTB_team8_logo" width="400"/>
+
+
+
+<br><br>
+
 
 ## 스프린트 백로그(AI)
 
