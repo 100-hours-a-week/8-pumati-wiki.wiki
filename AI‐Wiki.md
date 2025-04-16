@@ -34,4 +34,6 @@
 ### 현재 뱃지 생성 결과
 <img width="219" alt="image" src="https://github.com/user-attachments/assets/d2eb3479-ee92-4176-918e-2faa7cb78938" />
 
+## 3단계 : 서비스 아키텍처 모듈화
+모델 선정 후 기능 분리하여 진행 예정
 
