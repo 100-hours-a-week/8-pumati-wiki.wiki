@@ -33,6 +33,8 @@
 링크: [pumati AI API 명세서 바로가기](https://docs.google.com/spreadsheets/d/11mC2l4wSilvr1A9-pm-k6sO7oHnlzVz36EtErmSniaQ/edit?usp=sharing)
 
 
+<br><br>
+
 ## 2단계: 모델 추론 성능 최적화 – AI 뱃지 생성 소요시간 줄이기.
 
 ### 최적화 목적
