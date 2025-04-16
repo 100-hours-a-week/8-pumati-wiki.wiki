@@ -1,5 +1,7 @@
 # 품앗이(Pumati)
 
+<img src="https://github.com/user-attachments/assets/af88622f-8fa0-4c8c-9cac-0da80280742d" alt="KTB_team8_logo" width="400"/>
+
 ### 프로젝트 기간: 2025.03.31 ~ 진행중
 ### [서비스 바로가기](#)
 
