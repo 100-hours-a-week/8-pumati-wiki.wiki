@@ -118,7 +118,8 @@ deploy |
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+1. ERD: [ERD Cloud](https://www.erdcloud.com/d/BJsqmWMQ5zSYXKwDc)
+2. 테이블 정의서: [Notion](https://juintination.notion.site/1d786f3c096e805297a1cede038e3202?pvs=74)
 
 <br />
 
