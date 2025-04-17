@@ -1,3 +1,8 @@
-[1단계: API 명세서 작성]([https://github.com/100-hours-a-week/8-pumati-wiki/wiki/1단계:-API-명세서-작성](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/1%EB%8B%A8%EA%B3%84:-API-%EB%AA%85%EC%84%B8%EC%84%9C-%EC%9E%91%EC%84%B1))<br>
-[2단계: 모델 선정 및 모델 추론 성능 최적화]([https://github.com/100-hours-a-week/8-pumati-wiki/wiki/2단계:-모델-선정-및-모델-추론-성능-최적화](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/2%EB%8B%A8%EA%B3%84:-%EB%AA%A8%EB%8D%B8-%EC%84%A0%EC%A0%95-%EB%B0%8F-%EB%AA%A8%EB%8D%B8-%EC%B6%94%EB%A1%A0-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94))<br>
-[3단계: 서비스 아키텍처 모듈화]([https://github.com/100-hours-a-week/8-pumati-wiki/wiki/3단계:-서비스-아키텍처-모듈화](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/3%EB%8B%A8%EA%B3%84:-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EB%AA%A8%EB%93%88%ED%99%94))
+
+
+
+# AI 모델 설계 과제 페이지
+
+1단계 : [1단계: API 명세서 작성](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/1단계:-API-명세서-작성)<br>
+2단계 : [2단계: 모델 선정 및 모델 추론 성능 최적화](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/2단계:-모델-선정-및-모델-추론-성능-최적화)<br>
+3단계 : [3단계: 서비스 아키텍처 모듈화](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/3단계:-서비스-아키텍처-모듈화)
