@@ -16,9 +16,9 @@
 
 ## 📌 2. API 입력 및 출력 명세 (스키마 + 예시)
 
-### ✅ `/images/data`
+### ✅ /images/data
+Request Body
 
-- **Request Body**
 ```json
 {
   "image": "https://your-cdn.com/sample.png",
@@ -37,7 +37,7 @@ Response 예시 (200 OK)
   "group": 2
 }
 ```
-✅ /images/badge & /images/notebook
+### ✅ /images/badge & /images/notebook
 Request Body
 
 ```
@@ -56,7 +56,7 @@ Response 예시 (200 OK)
   "group": 2
 }
 ```
-✅ /api/llm/fortune
+### ✅ /api/llm/fortune
 Request Body
 ```
 
@@ -78,7 +78,7 @@ Response 예시 (200 OK)
   }
 }
 ```
-✅ /api/reviews
+### ✅ /api/reviews
 Request Body
 
 ```
