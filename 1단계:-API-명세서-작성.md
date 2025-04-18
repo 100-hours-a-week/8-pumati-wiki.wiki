@@ -1,4 +1,3 @@
-# pumati AI's API
 # 링크: [pumati AI API 명세서 바로가기](https://docs.google.com/spreadsheets/d/11mC2l4wSilvr1A9-pm-k6sO7oHnlzVz36EtErmSniaQ/edit?usp=sharing)
 
 ## 1. 설계한 API의 엔드포인트 목록과 각 엔드포인트의 기능 설명
