@@ -126,9 +126,9 @@ _**TanStack Query와 SWR 두 라이브러리 모두 데이터 요청과 관리�
 
 ##### [버전]
 
-V5에서 Hydration 기능이 개선되었다. 따라서 전체 앱에 `QueryClientProvider` + `Hydrate`로 감싸는 구조가 필요 없어졌다.
+V5에서 useMutation에서 반환된 variables를 활용해 optimistic update를 더욱 간단하게 구현할 수 있게 되었다.
 
-또한 출석 데이터, 뱃지 등을 렌더링하는 클라이언트 컴포넌트에서 중복 요청 없이 SSR 데이터를 `useQuery`로 넘겨주는 방법을 제공하기 때문에 V5로 선정했다.
+그리고 데이터 fetching을 위한 suspense가 안정화되어 useSuspenseQuery, useSuspenseInfiniteQuery 등의 훅이 추가되었다.
 
 ---
 
