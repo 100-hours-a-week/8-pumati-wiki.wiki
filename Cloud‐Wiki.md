@@ -1,3 +1,6 @@
+# 1단계 : (https://github.com/100-hours-a-week/8-pumati-wiki/wiki/1%EB%8B%A8%EA%B3%84(%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C)-%E2%80%90-BigBang-%EB%B0%B0%ED%8F%AC)
+
+
 # 품앗이(Pumati) Cloud Wiki
 
 # 1단계: Big Bang 방식 수작업 배포 설계 (EC2 3대 구성, PostgreSQL)
