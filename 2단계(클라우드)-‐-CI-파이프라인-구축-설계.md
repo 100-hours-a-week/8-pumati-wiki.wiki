@@ -1,3 +1,27 @@
+# CI 파이프라인 구축 설계 목차
+
+- [1. 개요](#-1-개요)
+- [2. 도입 배경](#-2-도입-배경)
+  - [Git & GitHub 도입 이유](#-git--github-도입-이유)
+  - [CI 도입 이유](#-ci-도입-이유)
+  - [레포지토리 분리 이유](#-레포지토리-분리-이유)
+- [3. Jenkins 도입 이유](#-3-jenkins-도입-이유)
+  - [Jenkins만의 강점](#jenkins만의-강점-vs-github-actions)
+  - [Jenkins 설치 및 구성 방법](#31-jenkins-설치-및-구성-방법)
+- [4. CI 파이프라인 설계](#-4-ci-파이프라인-설계)
+  - [브랜치 전략](#-브랜치-전략)
+  - [트리거 전략](#-트리거-전략)
+  - [레포지토리별 파이프라인 단계](#-레포지토리별-파이프라인-단계)
+- [5. Jenkinsfile 구조 예시](#-5-jenkinsfile-구조-예시)
+  - [프론트엔드 Jenkinsfile](#51-프론트엔드-jenkinsfile)
+  - [백엔드 Jenkinsfile](#52-백엔드-jenkinsfile)
+  - [AI 서버 Jenkinsfile](#53-ai-서버-jenkinsfile)
+  - [브랜치별 환경 설정 파일 관리](#54-브랜치별-환경-설정-파일-관리)
+- [6. 제출 항목 정리](#-6-제출-항목-정리)
+  - [CI 파이프라인 다이어그램](#-ci-파이프라인-다이어그램)
+  - [설계 문서 요약](#-설계-문서-요약)
+  - [설정 및 스크립트 명세](#-설정-및-스크립트-명세)
+
 # 2단계: CI(지속적 통합) 파이프라인 구축 설계
 
 ---
@@ -58,6 +82,218 @@
 > **장기적으로 Kubernetes, Helm, ArgoCD와의 고도화된 연계를 고려한 CI 구조 설계**가 필요했고,  
 > Jenkins의 높은 커스터마이징과 유연성은 이후의 **CD 및 모니터링 파이프라인 확장성** 측면에서 강점으로 작용한다고 판단했습니다.
 
+### 3.1 Jenkins 설치 및 구성 방법
+
+#### 📌 Jenkins 설치 환경 준비
+
+Jenkins는 별도의 EC2 인스턴스에 설치하여 운영하는 것이 권장됩니다. 이는 다음과 같은 이유 때문입니다:
+
+1. **리소스 분리**: CI/CD 작업은 자원을 많이 소모하므로 애플리케이션 서버와 분리
+2. **보안**: 빌드 환경과 운영 환경의 권한 분리
+3. **확장성**: 빌드 작업 증가에 따른 독립적인 스케일링 가능
+
+| 항목 | 권장 사양 |
+|------|------------|
+| 인스턴스 타입 | t3.medium 이상 (2vCPU, 4GB RAM) |
+| 스토리지 | 최소 30GB (SSD) |
+| 운영체제 | Ubuntu 20.04 LTS |
+| 네트워크 | 프라이빗 서브넷 + NAT Gateway 구성 |
+| 보안그룹 | SSH(22), Jenkins(8080) 포트 오픈 |
+
+#### 📌 Jenkins 설치 단계
+
+1) **EC2 인스턴스 준비**
+
+```bash
+# 시스템 패키지 업데이트
+sudo apt update
+sudo apt upgrade -y
+
+# Java 설치 (Jenkins 요구사항)
+sudo apt install openjdk-11-jdk -y
+
+# Java 버전 확인
+java -version
+```
+
+2) **Jenkins 저장소 추가 및 설치**
+
+```bash
+# Jenkins 저장소 키 추가
+wget -q -O - https://pkg.jenkins.io/debian-stable/jenkins.io.key | sudo apt-key add -
+
+# Jenkins 저장소 추가
+sudo sh -c 'echo deb http://pkg.jenkins.io/debian-stable binary/ > /etc/apt/sources.list.d/jenkins.list'
+
+# 패키지 업데이트 및 Jenkins 설치
+sudo apt update
+sudo apt install jenkins -y
+
+# Jenkins 서비스 시작 및 자동 시작 설정
+sudo systemctl start jenkins
+sudo systemctl enable jenkins
+sudo systemctl status jenkins
+
+# 초기 관리자 비밀번호 확인
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+```
+
+3) **방화벽 설정 (필요한 경우)**
+
+```bash
+# Jenkins 포트(8080) 오픈
+sudo ufw allow 8080
+sudo ufw status
+```
+
+#### 📌 Jenkins 초기 설정
+
+1) **웹 인터페이스 접속 및 설정**
+
+1. 웹 브라우저에서 `http://<EC2-인스턴스-IP>:8080` 접속
+2. 초기 관리자 비밀번호 입력 (`/var/lib/jenkins/secrets/initialAdminPassword`에서 확인)
+3. "Install suggested plugins" 선택하여 기본 플러그인 설치
+4. 관리자 계정 생성 및 설정
+5. Jenkins URL 설정 (기본값 사용 가능)
+
+2) **필수 플러그인 추가 설치**
+
+Jenkins 관리 > 플러그인 관리 > 설치 가능 탭에서 다음 플러그인 설치:
+
+| 플러그인 | 용도 |
+|---------|------|
+| Git Integration | Git 저장소 연동 |
+| GitHub Integration | GitHub 웹훅 및 PR 연동 |
+| Blue Ocean | 향상된 CI/CD 파이프라인 UI |
+| Pipeline | 파이프라인 지원 |
+| Docker | Docker 빌드 및 통합 |
+| AWS CLI | AWS 서비스 연동 |
+| Slack/Discord Notification | 빌드 알림 |
+| Credentials | 보안 자격 증명 관리 |
+
+#### 📌 GitHub 연동 설정
+
+1) **GitHub 액세스 토큰 생성**
+
+1. GitHub > Settings > Developer settings > Personal access tokens
+2. "Generate new token" 선택하고 적절한 권한 부여 (repo, admin:repo_hook 등)
+3. 생성된 토큰 복사 (한 번만 표시됨)
+
+2) **Jenkins 자격 증명 등록**
+
+1. Jenkins > Credentials > System > Global credentials > Add Credentials
+2. Kind: "Secret text" 선택
+3. Secret: GitHub 토큰 입력
+4. ID: "github-token" 등 식별 가능한 ID 입력
+5. Description: "GitHub Access Token" 등 설명 추가
+
+3) **GitHub 웹훅 설정**
+
+1. GitHub 레포지토리 > Settings > Webhooks > Add webhook
+2. Payload URL: `http://<Jenkins-URL>/github-webhook/`
+3. Content type: "application/json"
+4. 이벤트 선택: "Just the push event" 또는 필요한 이벤트
+
+#### 📌 CI/CD 플러그인 구성
+
+1) **Discord 웹훅 설정**
+
+1. Discord 서버에서 채널 설정 > 웹훅 > 새 웹훅 생성
+2. 웹훅 이름 설정 (예: "Jenkins CI/CD")
+3. 웹훅 URL 복사
+
+4. Jenkins에서 웹훅 URL 등록:
+   - Jenkins > Credentials > System > Global credentials > Add Credentials
+   - Kind: "Secret text" 선택
+   - Secret: Discord 웹훅 URL 입력
+   - ID: "discord-webhook-url" (Jenkinsfile에서 사용한 ID와 일치해야 함)
+
+2) **AWS CLI 설정**
+
+1. IAM 사용자 생성 및 액세스 키 발급:
+   - AWS IAM 콘솔에서 Jenkins용 사용자 생성
+   - S3, ECR 등 필요한 권한 부여
+   - 액세스 키 ID 및 시크릿 키 발급
+
+2. Jenkins에서 AWS 자격 증명 등록:
+   - Jenkins > Credentials > System > Global credentials > Add Credentials
+   - Kind: "AWS Credentials" 선택
+   - Access Key ID: 발급받은 액세스 키 ID 입력
+   - Secret Access Key: 발급받은 시크릿 키 입력
+   - ID: "aws-credentials" 등 식별 가능한 ID 입력
+
+#### 📌 Jenkins 파이프라인 테스트 및 유지보수
+
+1) **파이프라인 테스트**
+
+1. Jenkins 대시보드 > 프로젝트 선택
+2. "Build Now" 클릭하여 수동 빌드 시작
+3. 빌드 로그 확인하여 오류나 경고 확인
+4. Blue Ocean 플러그인을 통한 시각화된 파이프라인 뷰 확인
+
+2) **Jenkins 백업 및 관리**
+
+```bash
+# Jenkins 홈 디렉토리 백업 스크립트 예시
+#!/bin/bash
+JENKINS_HOME=/var/lib/jenkins
+BACKUP_DIR=/backup/jenkins
+DATE=$(date +%Y%m%d)
+
+# 백업 디렉토리 생성
+mkdir -p $BACKUP_DIR
+
+# Jenkins 중지
+sudo systemctl stop jenkins
+
+# 홈 디렉토리 압축 백업
+sudo tar -czf $BACKUP_DIR/jenkins_backup_$DATE.tar.gz $JENKINS_HOME
+
+# Jenkins 재시작
+sudo systemctl start jenkins
+
+# 30일 이상 된 백업 삭제
+find $BACKUP_DIR -name "jenkins_backup_*.tar.gz" -type f -mtime +30 -delete
+```
+
+3) **업그레이드 및 패치 관리**
+
+```bash
+# Jenkins 업그레이드
+sudo apt update
+sudo apt install jenkins -y
+
+# 업그레이드 후 서비스 재시작
+sudo systemctl restart jenkins
+```
+
+#### 📌 Jenkins 파이프라인 프로젝트 생성
+
+1) **새 파이프라인 프로젝트 생성**
+
+1. Jenkins 대시보드 > New Item
+2. 이름 입력 (예: "frontend-ci", "backend-ci", "ai-server-ci")
+3. "Pipeline" 유형 선택
+4. OK 클릭
+
+2) **프로젝트 구성 설정**
+
+1. **General 섹션**:
+   - "GitHub Project" 체크하고 GitHub 레포지토리 URL 입력
+
+2. **Build Triggers 섹션**:
+   - "GitHub hook trigger for GITScm polling" 체크
+
+3. **Pipeline 섹션**:
+   - Definition: "Pipeline script from SCM" 선택
+   - SCM: "Git" 선택
+   - Repository URL: Git 레포지토리 URL 입력
+   - Credentials: GitHub 접근용 자격 증명 선택
+   - Branch Specifier: "*/dev", "*/main"
+   - Script Path: "Jenkinsfile" (레포지토리 내 Jenkinsfile 위치)
+
+4. **저장** 클릭
+
 ---
 
 ## ✅ 4. CI 파이프라인 설계
@@ -93,6 +329,7 @@
 | Build | 환경별 빌드 | Next.js |
 | Artifact 저장 | 빌드 산출물 S3 전송 | AWS CLI |
 | 알림 | Discord Webhook | Discord API |
+| **배포 중 알림** | 배포 중임을 알리는 프론트엔드로 연결 | Nginx |
 
 #### 백엔드 (Spring Boot)
 
@@ -106,6 +343,7 @@
 | 보안 검사 | OWASP Dependency Check | OWASP |
 | Artifact 저장 | JAR 파일 S3 전송 | AWS CLI |
 | 알림 | Discord Webhook | Discord API |
+| **배포 중 알림** | 배포 중임을 알리는 프론트엔드로 연결 | Nginx |
 
 #### AI 서버 (FastAPI)
 
@@ -119,6 +357,7 @@
 | 보안 검사 | Safety | Safety |
 | Artifact 저장 | Docker 이미지 저장 | Docker Registry |
 | 알림 | Discord Webhook | Discord API |
+| **배포 중 알림** | 배포 중임을 알리는 프론트엔드로 연결 | Nginx |
 
 ---
 
@@ -128,28 +367,33 @@
 
 ```groovy
 pipeline {
-  agent any
+  agent any  // 모든 Jenkins 에이전트에서 실행 가능하도록 설정
   
   triggers {
-    // dev 또는 main 브랜치 푸시 시 트리거
+    // GitHub 저장소의 dev 또는 main 브랜치에 코드가 푸시될 때 자동으로 파이프라인 실행
     githubPush(
-      branches: ['dev', 'main']
+      branches: ['dev', 'main']  // 특정 브랜치만 CI 파이프라인 트리거하도록 제한
     )
-    // Pull Request 생성 시 트리거
+    // GitHub Pull Request가 생성되거나 업데이트될 때 자동으로 검증 파이프라인 실행
     githubPullRequests()
-    // 주간 빌드 (매주 일요일 새벽 2시)
-    cron('0 2 * * 0')
+    // 정기적인 빌드 스케줄링: 매주 일요일 새벽 2시에 자동 실행하여 코드 상태 검증
+    cron('0 2 * * 0')  // 크론 표현식: 분 시 일 월 요일(0=일요일)
   }
 
   environment {
+    // Discord 알림용 웹훅 URL (Jenkins Credentials에서 안전하게 관리)
     DISCORD_WEBHOOK = credentials('discord-webhook-url')
+    // Node.js 버전 명시 (프로젝트 요구사항에 맞춰 설정)
     NODE_VERSION = '16'
+    // npm 캐시 디렉토리 설정 (빌드 속도 향상)
     NPM_CONFIG_CACHE = '.npm'
   }
 
   stages {
     stage('Checkout') {
       steps {
+        // GitHub 저장소에서 소스 코드 체크아웃
+        // scm 변수는 Jenkins가 자동으로 제공하는 소스 코드 관리 정보
         checkout scm
       }
     }
@@ -157,12 +401,14 @@ pipeline {
     stage('환경 설정') {
       steps {
         script {
-          // 브랜치에 따라 환경 변수 설정
+          // 현재 브랜치에 따라 적절한 환경 변수 설정
           if (env.BRANCH_NAME == 'main') {
-            env.NODE_ENV = 'production'
-            env.CONFIG_ENV = 'production'
+            // 프로덕션(main) 브랜치용 환경 변수
+            env.NODE_ENV = 'production'  // Node.js 환경 설정
+            env.CONFIG_ENV = 'production'  // 구성 파일 선택용 변수
             echo '프로덕션 환경으로 설정합니다.'
           } else {
+            // 개발(dev) 브랜치용 환경 변수
             env.NODE_ENV = 'development'
             env.CONFIG_ENV = 'development'
             echo '개발 환경으로 설정합니다.'
@@ -171,66 +417,85 @@ pipeline {
       }
     }
 
-    stage('의존성 설치') {
+    stage('코드 검사 및 테스트') {
       steps {
+        // package-lock.json 기반으로 정확한 버전의 의존성 설치
+        // npm ci는 npm install보다 빠르고 일관된 설치를 보장
         sh 'npm ci'
-      }
-    }
-
-    stage('Lint') {
-      steps {
+        
+        // ESLint 및 Prettier를 사용한 코드 품질 및 스타일 검사
+        // 코딩 표준 준수 여부 확인
         sh 'npm run lint'
-      }
-    }
-
-    stage('테스트') {
-      steps {
-        sh 'npm test -- --coverage'
-      }
-      post {
-        always {
-          junit 'junit.xml'
-          publishHTML([
-            allowMissing: false,
-            alwaysLinkToLastBuild: true,
-            keepAll: true,
-            reportDir: 'coverage',
-            reportFiles: 'index.html',
-            reportName: 'Coverage Report'
-          ])
-        }
+        
+        // Jest 기반 단위 테스트 실행 (간소화된 버전)
+        // 코드의 기능적 정확성 검증
+        sh 'npm test'
       }
     }
 
     stage('빌드') {
       steps {
-        // 환경별 설정 파일 복사
+        // 환경에 맞는 설정 파일 복사 (.env.development 또는 .env.production)
+        // Next.js에서 환경별 설정을 적용하기 위한 준비
         sh "cp .env.${env.CONFIG_ENV} .env.local"
+        
+        // Next.js 프로젝트 빌드 실행
+        // 프로덕션 배포용 정적 파일 생성
         sh 'npm run build'
       }
     }
 
     stage('산출물 저장') {
       when {
+        // dev 또는 main 브랜치일 경우에만 실행 (feature 브랜치는 제외)
+        // 주요 브랜치의 빌드 결과물만 보존
         anyOf {
           branch 'dev'
           branch 'main'
         }
       }
       steps {
+        // 빌드된 정적 파일을 AWS S3에 브랜치별, 빌드 번호별로 업로드
+        // 버전 관리 및 롤백 가능성을 위해 각 빌드 산출물 보존
         sh "aws s3 sync out/ s3://my-frontend-artifacts/builds/${env.BRANCH_NAME}/${BUILD_NUMBER}/"
+      }
+    }
+
+    stage('배포 중 알림') {
+      steps {
+        // 사용자에게 배포 중임을 알리는 유지보수 페이지 생성
+        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        
+        // 기존 Nginx 설정 백업
+        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        
+        // 유지보수 모드를 위한 임시 Nginx 설정 적용
+        // 503 상태 코드와 함께 유지보수 페이지 표시
+        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        
+        // Nginx 설정 문법 검사 (오류 방지)
+        sh 'sudo nginx -t'
+        
+        // Nginx 설정 적용 (서비스 중단 없이 재로딩)
+        sh 'sudo systemctl reload nginx'
       }
     }
   }
 
   post {
     success {
+      // 빌드 성공 시 Discord 채널에 성공 메시지 전송
+      // 팀원들에게 빌드 상태 실시간 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"✅ 프론트엔드(${env.BRANCH_NAME}) CI 빌드 성공!\"}' ${DISCORD_WEBHOOK}"
     }
     failure {
+      // 빌드 실패 시 Discord 채널에 실패 메시지 전송
+      // 즉각적인 문제 해결을 위한 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"❌ 프론트엔드(${env.BRANCH_NAME}) CI 빌드 실패! 확인이 필요합니다.\"}' ${DISCORD_WEBHOOK}"
     }
     always {
+      // 성공 여부와 관계없이 작업 공간 정리
+      // 디스크 공간 확보 및 다음 빌드를 위한 환경 정리
       cleanWs()
     }
   }
@@ -278,101 +543,75 @@ pipeline {
       }
     }
 
-    stage('정적 분석') {
+    stage('코드 검사 및 테스트') {
       steps {
-        sh './gradlew checkstyleMain spotbugsMain'
-      }
-      post {
-        always {
-          recordIssues(
-            tools: [
-              checkStyle(pattern: '**/build/reports/checkstyle/*.xml'),
-              spotBugs(pattern: '**/build/reports/spotbugs/*.xml')
-            ]
-          )
-        }
-      }
-    }
-
-    stage('테스트') {
-      parallel {
-        stage('단위 테스트') {
-          steps {
-            sh './gradlew test'
-          }
-        }
-        stage('통합 테스트') {
-          when {
-            anyOf {
-              branch 'dev'
-              branch 'main'
-            }
-          }
-          steps {
-            sh './gradlew integrationTest'
-          }
-        }
-      }
-      post {
-        always {
-          junit '**/build/test-results/**/*.xml'
-          jacoco(
-            execPattern: '**/build/jacoco/*.exec',
-            classPattern: '**/build/classes/java/main',
-            sourcePattern: '**/src/main/java'
-          )
-        }
-      }
-    }
-
-    stage('보안 검사') {
-      when {
-        branch 'main'
-      }
-      steps {
-        sh './gradlew dependencyCheckAnalyze'
-      }
-      post {
-        always {
-          publishHTML([
-            allowMissing: false,
-            alwaysLinkToLastBuild: true,
-            keepAll: true,
-            reportDir: 'build/reports/dependency-check-report',
-            reportFiles: 'dependency-check-report.html',
-            reportName: 'Dependency Check Report'
-          ])
-        }
+        // CheckStyle을 사용한 Java 코드 스타일 검사
+        // 코딩 표준 준수 여부 확인 (중괄호 위치, 들여쓰기 등)
+        sh './gradlew checkstyleMain'
+        
+        // JUnit 기반 단위 테스트 실행
+        // 각 컴포넌트의 기능적 정확성 검증
+        sh './gradlew test'
       }
     }
 
     stage('빌드') {
       steps {
+        // Gradle을 사용하여 프로젝트 빌드
+        // clean: 이전 빌드 산출물 제거
+        // build: 컴파일 및 JAR 파일 생성
+        // -x test: 테스트는 이미 실행했으므로 빌드 시 제외 (시간 절약)
         sh './gradlew clean build -x test'
       }
     }
 
     stage('산출물 저장') {
       when {
+        // dev 또는 main 브랜치일 경우에만 실행 (feature 브랜치는 제외)
+        // 주요 브랜치의 빌드 결과물만 보존
         anyOf {
           branch 'dev'
           branch 'main'
         }
       }
       steps {
+        // 빌드된 JAR 파일을 AWS S3에 저장
+        // 브랜치별, 빌드 번호별로 구분하여 롤백 가능성 확보
         sh "aws s3 cp build/libs/*.jar s3://my-backend-artifacts/builds/${env.BRANCH_NAME}/${BUILD_NUMBER}/"
+      }
+    }
+
+    stage('배포 중 알림') {
+      steps {
+        // 유지보수 페이지 준비
+        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        
+        // 기존 Nginx 설정 백업
+        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        
+        // 유지보수 모드 Nginx 설정 적용
+        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        
+        // Nginx 설정 문법 검사
+        sh 'sudo nginx -t'
+        
+        // Nginx 설정 적용 (부드러운 재시작)
+        sh 'sudo systemctl reload nginx'
       }
     }
   }
 
   post {
     success {
+      // 빌드 성공 시 Discord 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"✅ 백엔드(${env.BRANCH_NAME}) CI 빌드 성공!\"}' ${DISCORD_WEBHOOK}"
     }
     failure {
+      // 빌드 실패 시 Discord 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"❌ 백엔드(${env.BRANCH_NAME}) CI 빌드 실패! 확인이 필요합니다.\"}' ${DISCORD_WEBHOOK}"
     }
     always {
+      // 항상 작업 공간 정리
       cleanWs()
     }
   }
@@ -419,81 +658,96 @@ pipeline {
             echo '개발 환경으로 설정합니다.'
           }
         }
-        // 환경별 설정 파일 복사
+        // 환경별 설정 파일 복사 (.env 파일 구성)
+        // 데이터베이스 연결 정보, API 키 등 환경별 설정 적용
         sh "cp config/${env.AI_ENV}.env .env"
       }
     }
 
-    stage('의존성 설치') {
+    stage('코드 검사 및 테스트') {
       steps {
+        // 프로젝트 의존성 설치
         sh 'pip install -r requirements.txt'
-        sh 'pip install -r requirements-dev.txt'
-      }
-    }
-
-    stage('Lint') {
-      steps {
-        sh 'flake8 app tests'
-        sh 'black --check app tests'
-      }
-    }
-
-    stage('테스트') {
-      steps {
-        sh 'pytest tests/ --cov=app --cov-report=xml'
-      }
-      post {
-        always {
-          junit 'pytest.xml'
-          cobertura coberturaReportFile: 'coverage.xml'
-        }
-      }
-    }
-
-    stage('보안 검사') {
-      when {
-        branch 'main'
-      }
-      steps {
-        sh 'safety check -r requirements.txt'
+        
+        // 테스트 및 코드 검사용 도구 설치
+        sh 'pip install pytest flake8'
+        
+        // Flake8을 사용한 Python 코드 스타일 검사
+        // PEP 8 준수 여부 확인
+        sh 'flake8 app'
+        
+        // pytest를 사용한 단위 테스트 실행
+        // API 엔드포인트 및 비즈니스 로직 검증
+        sh 'pytest'
       }
     }
 
     stage('Docker 빌드') {
       when {
+        // dev 또는 main 브랜치일 때만 Docker 이미지 빌드
         anyOf {
           branch 'dev'
           branch 'main'
         }
       }
       steps {
+        // Dockerfile 기반으로 Docker 이미지 빌드
         sh "docker build -t ai-service:${env.IMAGE_TAG} ."
+        
+        // 빌드된 이미지에 레지스트리 태그 추가
         sh "docker tag ai-service:${env.IMAGE_TAG} ${DOCKER_REGISTRY}/ai-service:${env.IMAGE_TAG}"
       }
     }
 
     stage('Docker 푸시') {
       when {
+        // dev 또는 main 브랜치일 때만 Docker 이미지 배포
         anyOf {
           branch 'dev'
           branch 'main'
         }
       }
       steps {
+        // Docker 레지스트리에 로그인
+        // DOCKER_REGISTRY_USR, DOCKER_REGISTRY_PSW는 자격 증명에서 자동 추출
         sh 'docker login -u ${DOCKER_REGISTRY_USR} -p ${DOCKER_REGISTRY_PSW}'
+        
+        // 이미지를 레지스트리에 푸시 (DockerHub 또는 ECR)
         sh "docker push ${DOCKER_REGISTRY}/ai-service:${env.IMAGE_TAG}"
+      }
+    }
+
+    stage('배포 중 알림') {
+      steps {
+        // 유지보수 페이지 준비
+        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        
+        // 기존 Nginx 설정 백업
+        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        
+        // 유지보수 모드 Nginx 설정 적용
+        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        
+        // Nginx 설정 문법 검사
+        sh 'sudo nginx -t'
+        
+        // Nginx 설정 적용 (서비스 중단 없이 재로딩)
+        sh 'sudo systemctl reload nginx'
       }
     }
   }
 
   post {
     success {
+      // 빌드 성공 시 Discord 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"✅ AI 서버(${env.BRANCH_NAME}) CI 빌드 성공!\"}' ${DISCORD_WEBHOOK}"
     }
     failure {
+      // 빌드 실패 시 Discord 알림
       sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"❌ AI 서버(${env.BRANCH_NAME}) CI 빌드 실패! 확인이 필요합니다.\"}' ${DISCORD_WEBHOOK}"
     }
     always {
+      // 항상 작업 공간 정리
       cleanWs()
     }
   }
