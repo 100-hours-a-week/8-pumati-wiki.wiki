@@ -1,12 +1,3 @@
-## [1단계 : Big Bang 배포](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/1%EB%8B%A8%EA%B3%84(%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C)-%E2%80%90-BigBang-%EB%B0%B0%ED%8F%AC)</br>
-
-
-
-
-# 1단계: Big Bang 방식 수작업 배포 설계 (EC2 3대 구성, PostgreSQL)
-
----
-
 ## ✅ 개요
 
 - 이 문서는 초기 단계에서 수작업(Big Bang) 방식으로 배포를 수행하면서, 실서비스 수준의 구성 요소들을 각기 EC2 인스턴스에 나누어 설치하고 구동하는 전 과정을 담고 있습니다.
