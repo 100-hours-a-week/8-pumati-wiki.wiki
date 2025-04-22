@@ -8,6 +8,7 @@
   - [무중단 배포 도입 배경 및 기술](#무중단-배포-도입-배경-및-기술)
 - [3. 배포 전략 및 환경 설계](#3-배포-전략-및-환경-설계)
   - [환경 분리 전략](#환경-분리-전략)
+  - [3티어 아키텍처 구성](#3티어-아키텍처-구성)
   - [Jenkins Pipeline 기반 CD](#jenkins-pipeline-기반-cd)
   - [무중단 배포 전략](#무중단-배포-전략)
 - [4. CD 파이프라인 단계별 구성](#4-cd-파이프라인-단계별-구성)
@@ -162,6 +163,54 @@ CloudWatch 모니터링 시스템 구성:
   - 특징: 승인 기반 배포, 무중단 배포 필수
   - 브랜치: main 브랜치
 
+### 3티어 아키텍처 구성
+
+확장성과 보안을 위한 3티어 아키텍처 도입:
+
+- **프론트엔드 티어 (퍼블릭 서브넷)**
+  - 위치: 퍼블릭 서브넷 (인터넷에서 직접 접근 가능)
+  - 구성: Node.js 기반 프론트엔드 서버
+  - 역할: 사용자 인터페이스 제공, API 요청 중계
+
+- **백엔드 티어 (애플리케이션 서브넷)**
+  - 위치: 프라이빗 서브넷 (애플리케이션 서브넷)
+  - 구성: Spring Boot 기반 백엔드 API 서버
+  - 역할: 비즈니스 로직 처리, 데이터베이스 통신
+
+- **데이터베이스 티어 (데이터베이스 서브넷)**
+  - 위치: 별도의 프라이빗 서브넷 (데이터베이스 서브넷)
+  - 구성: 별도 EC2 인스턴스에 PostgreSQL 설치
+  - 역할: 데이터 영구 저장, 트랜잭션 처리
+
+네트워크 구성도:
+```
++----------------------------------------------------------+
+|                      VPC                                 |
+| +------------------------+  +------------------------+   |
+| |   퍼블릭 서브넷         |  |  프라이빗 서브넷(앱)     |   |
+| |                        |  |                        |   |
+| | +--------------------+ |  | +--------------------+ |   |
+| | |    프론트엔드 EC2   | |  | |     백엔드 EC2     | |   |
+| | | (Node.js 웹 서버)   | |  | | (Spring Boot API)  | |   |
+| | +--------------------+ |  | +--------------------+ |   |
+| |          ↑             |  |          ↑             |   |
+| |          |             |  |          |             |   |
+| |     인터넷 게이트웨이   |  |          |             |   |
+| +----------|-------------+  +----------|-------------+   |
+|            |                           |                 |
+|            +-----------+---------------+                 |
+|                        |                                 |
+| +---------------------|-------------------------+        |
+| |  프라이빗 서브넷(DB)  ↓                       |        |
+| |                                             |        |
+| | +-------------------------------------------+        |
+| | |              데이터베이스 EC2              |        |
+| | |            (PostgreSQL 서버)              |        |
+| | +-------------------------------------------+        |
+| +--------------------------------------------------+   |
++----------------------------------------------------------+
+```
+
 ### Jenkins Pipeline 기반 CD
 
 Jenkins를 확장하여 CI와 CD를 통합 관리하는 이유:
@@ -221,18 +270,29 @@ EC2 환경에서의 무중단 배포 구현:
        // 압축 해제
        sh "unzip -o ${params.SERVICE}.zip -d deployment/"
        
-       // 개발 환경용 설정 파일 적용
-       sh "cp configs/dev/* deployment/config/"
+       // 3티어 각 구성요소별 설정 파일 적용
+       sh "cp -r configs/dev/frontend/* deployment/frontend/config/"
+       sh "cp -r configs/dev/backend/* deployment/backend/config/"
        
-       // SSH를 통한 배포 스크립트 실행
-       sshagent(['dev-server-key']) {
-         sh "ssh -o StrictHostKeyChecking=no ec2-user@dev-server 'mkdir -p ~/app/${params.SERVICE}'"
-         sh "scp -r deployment/* ec2-user@dev-server:~/app/${params.SERVICE}/"
-         sh "ssh ec2-user@dev-server 'cd ~/app/${params.SERVICE} && ./deploy.sh restart'"
+       // 프론트엔드 배포 (퍼블릭 서브넷)
+       sshagent(['dev-frontend-key']) {
+         sh "ssh -o StrictHostKeyChecking=no ec2-user@dev-frontend-server 'mkdir -p ~/app/${params.SERVICE}-frontend'"
+         sh "scp -r deployment/frontend/* ec2-user@dev-frontend-server:~/app/${params.SERVICE}-frontend/"
+         sh "ssh ec2-user@dev-frontend-server 'cd ~/app/${params.SERVICE}-frontend && ./deploy.sh restart'"
+         
+         // 프론트엔드 헬스 체크
+         sh "curl -s http://dev-frontend-server/health | grep UP"
        }
        
-       // 배포 성공 확인
-       sh "curl -s http://dev-server:8080/health | grep UP"
+       // 백엔드 배포 (애플리케이션 서브넷)
+       sshagent(['dev-backend-key']) {
+         sh "ssh -o StrictHostKeyChecking=no ec2-user@dev-backend-server 'mkdir -p ~/app/${params.SERVICE}-backend'"
+         sh "scp -r deployment/backend/* ec2-user@dev-backend-server:~/app/${params.SERVICE}-backend/"
+         sh "ssh ec2-user@dev-backend-server 'cd ~/app/${params.SERVICE}-backend && ./deploy.sh restart'"
+         
+         // 백엔드 헬스 체크
+         sh "curl -s http://dev-backend-server:8080/actuator/health | grep UP"
+       }
      }
    }
    ```
@@ -240,7 +300,7 @@ EC2 환경에서의 무중단 배포 구현:
 2. **프로덕션 환경 배포**:
    ```groovy
    stage('프로덕션 배포 승인') {
-            steps {
+     steps {
        // 관리자 승인 대기
        timeout(time: 24, unit: 'HOURS') {
          input message: '프로덕션 환경에 배포하시겠습니까?', ok: '승인'
@@ -249,33 +309,63 @@ EC2 환경에서의 무중단 배포 구현:
    }
    
    stage('프로덕션 환경 배포') {
-            steps {
-       // 로드 밸런서 기반 무중단 배포
+     steps {
+       // 3티어 각 구성요소별 설정 파일 적용
+       sh "cp -r configs/prod/frontend/* deployment/frontend/config/"
+       sh "cp -r configs/prod/backend/* deployment/backend/config/"
+       
        script {
-         // 블루/그린 그룹 결정
-         def currentGroup = sh(script: "aws elbv2 describe-target-groups --names ${params.SERVICE}-blue-group --query 'TargetGroups[0].LoadBalancerArns' --output text", returnStdout: true).trim()
-         def deployGroup = currentGroup ? 'green' : 'blue'
+         // 프론트엔드 배포 (퍼블릭 서브넷)
+         // 현재 활성화된 타겟 그룹 확인
+         def currentFrontendGroup = sh(script: "aws elbv2 describe-target-groups --names ${params.SERVICE}-frontend-blue-group --query 'TargetGroups[0].LoadBalancerArns' --output text", returnStdout: true).trim()
+         def deployFrontendGroup = currentFrontendGroup ? 'green' : 'blue'
          
-         echo "Deploying to ${deployGroup} group..."
+         echo "프론트엔드를 ${deployFrontendGroup} 그룹에 배포합니다..."
          
-         // 신규 그룹 서버 배포
-         def deployServers = sh(script: "aws ec2 describe-instances --filters Name=tag:Group,Values=${params.SERVICE}-${deployGroup} --query 'Reservations[].Instances[].PublicDnsName' --output text", returnStdout: true).trim().split()
+         // 신규 프론트엔드 서버 그룹 배포
+         def frontendServers = sh(script: "aws ec2 describe-instances --filters Name=tag:Group,Values=${params.SERVICE}-frontend-${deployFrontendGroup} --query 'Reservations[].Instances[].PublicDnsName' --output text", returnStdout: true).trim().split()
          
-         for (server in deployServers) {
-           sshagent(['prod-server-key']) {
-             sh "ssh -o StrictHostKeyChecking=no ec2-user@${server} 'mkdir -p ~/app/${params.SERVICE}'"
-             sh "scp -r deployment/* ec2-user@${server}:~/app/${params.SERVICE}/"
-             sh "ssh ec2-user@${server} 'cd ~/app/${params.SERVICE} && ./deploy.sh restart'"
+         for (server in frontendServers) {
+           sshagent(['prod-frontend-key']) {
+             sh "ssh -o StrictHostKeyChecking=no ec2-user@${server} 'mkdir -p ~/app/${params.SERVICE}-frontend'"
+             sh "scp -r deployment/frontend/* ec2-user@${server}:~/app/${params.SERVICE}-frontend/"
+             sh "ssh ec2-user@${server} 'cd ~/app/${params.SERVICE}-frontend && ./deploy.sh restart'"
            }
            
-           // 헬스 체크
-           sh "curl -s http://${server}:8080/health | grep UP"
+           // 프론트엔드 헬스 체크
+           sh "curl -s http://${server}/health | grep UP"
          }
          
-         // 로드 밸런서 트래픽 전환
-         sh "aws elbv2 modify-listener --listener-arn ${LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${deployGroup == 'blue' ? BLUE_TG_ARN : GREEN_TG_ARN}"
+         // 프론트엔드 로드 밸런서 트래픽 전환
+         sh "aws elbv2 modify-listener --listener-arn ${FRONTEND_LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${deployFrontendGroup == 'blue' ? FRONTEND_BLUE_TG_ARN : FRONTEND_GREEN_TG_ARN}"
          
-         echo "Traffic switched to ${deployGroup} group"
+         echo "프론트엔드 트래픽이 ${deployFrontendGroup} 그룹으로 전환되었습니다."
+         
+         // 백엔드 배포 (애플리케이션 서브넷)
+         // 현재 활성화된 타겟 그룹 확인
+         def currentBackendGroup = sh(script: "aws elbv2 describe-target-groups --names ${params.SERVICE}-backend-blue-group --query 'TargetGroups[0].LoadBalancerArns' --output text", returnStdout: true).trim()
+         def deployBackendGroup = currentBackendGroup ? 'green' : 'blue'
+         
+         echo "백엔드를 ${deployBackendGroup} 그룹에 배포합니다..."
+         
+         // 신규 백엔드 서버 그룹 배포
+         def backendServers = sh(script: "aws ec2 describe-instances --filters Name=tag:Group,Values=${params.SERVICE}-backend-${deployBackendGroup} --query 'Reservations[].Instances[].PrivateDnsName' --output text", returnStdout: true).trim().split()
+         
+         for (server in backendServers) {
+           sshagent(['prod-backend-key']) {
+             sh "ssh -o StrictHostKeyChecking=no ec2-user@${server} 'mkdir -p ~/app/${params.SERVICE}-backend'"
+             sh "scp -r deployment/backend/* ec2-user@${server}:~/app/${params.SERVICE}-backend/"
+             sh "ssh ec2-user@${server} 'cd ~/app/${params.SERVICE}-backend && ./deploy.sh restart'"
+           }
+           
+           // 백엔드 헬스 체크
+           sh "curl -s http://${server}:8080/actuator/health | grep UP"
+         }
+         
+         // 백엔드 로드 밸런서 트래픽 전환
+         sh "aws elbv2 modify-listener --listener-arn ${BACKEND_LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${deployBackendGroup == 'blue' ? BACKEND_BLUE_TG_ARN : BACKEND_GREEN_TG_ARN}"
+         
+         echo "백엔드 트래픽이 ${deployBackendGroup} 그룹으로 전환되었습니다."
        }
      }
    }
@@ -285,11 +375,12 @@ EC2 환경에서의 무중단 배포 구현:
 배포 실패 시 수동 롤백 전략:
 
 1. **프로덕션 환경 롤백**:
-   - 로드 밸런서 트래픽 방향만 이전 환경으로 전환
+   - 각 티어별(프론트엔드, 백엔드) 로드 밸런서 트래픽 방향을 이전 환경으로 전환
    - 운영팀이 롤백 결정 후 버튼 클릭으로 실행
 
 2. **개발 환경 롤백**:
    - 별도의 Jenkins Job으로 이전 버전 수동 재배포
+   - 프론트엔드와 백엔드 개별 롤백 가능
 
 롤백 구현 예시:
 ```groovy
@@ -299,6 +390,7 @@ pipeline {
   
   parameters {
     choice(name: 'ENVIRONMENT', choices: ['development', 'production'], description: '롤백할 환경 선택')
+    choice(name: 'TIER', choices: ['frontend', 'backend', 'all'], description: '롤백할 티어 선택')
     string(name: 'VERSION', description: '롤백할 버전 번호')
     string(name: 'SERVICE', description: '대상 서비스명')
   }
@@ -316,24 +408,46 @@ pipeline {
       }
     }
     
-    stage('로드밸런서 전환') {
+    stage('프론트엔드 로드밸런서 전환') {
       when {
-        expression { params.ENVIRONMENT == 'production' }
+        expression { params.ENVIRONMENT == 'production' && (params.TIER == 'frontend' || params.TIER == 'all') }
       }
       steps {
-        // 로드밸런서 방향만 전환
+        // 프론트엔드 로드밸런서 방향만 전환
         script {
           // 현재 타겟 그룹 파악
           def currentTargetGroup = sh(
-            script: "aws elbv2 describe-listeners --listener-arn ${LISTENER_ARN} --query 'Listeners[0].DefaultActions[0].ForwardConfig.TargetGroups[0].TargetGroupArn' --output text", 
+            script: "aws elbv2 describe-listeners --listener-arn ${FRONTEND_LISTENER_ARN} --query 'Listeners[0].DefaultActions[0].ForwardConfig.TargetGroups[0].TargetGroupArn' --output text", 
             returnStdout: true
           ).trim()
           
           // 이전 타겟 그룹으로 방향 전환
-          def previousTargetGroup = currentTargetGroup.contains('blue') ? GREEN_TG_ARN : BLUE_TG_ARN
-          sh "aws elbv2 modify-listener --listener-arn ${LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${previousTargetGroup}"
+          def previousTargetGroup = currentTargetGroup.contains('blue') ? FRONTEND_GREEN_TG_ARN : FRONTEND_BLUE_TG_ARN
+          sh "aws elbv2 modify-listener --listener-arn ${FRONTEND_LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${previousTargetGroup}"
           
-          echo "트래픽이 이전 환경으로 전환되었습니다."
+          echo "프론트엔드 트래픽이 이전 환경으로 전환되었습니다."
+        }
+      }
+    }
+    
+    stage('백엔드 로드밸런서 전환') {
+      when {
+        expression { params.ENVIRONMENT == 'production' && (params.TIER == 'backend' || params.TIER == 'all') }
+      }
+      steps {
+        // 백엔드 로드밸런서 방향만 전환
+        script {
+          // 현재 타겟 그룹 파악
+          def currentTargetGroup = sh(
+            script: "aws elbv2 describe-listeners --listener-arn ${BACKEND_LISTENER_ARN} --query 'Listeners[0].DefaultActions[0].ForwardConfig.TargetGroups[0].TargetGroupArn' --output text", 
+            returnStdout: true
+          ).trim()
+          
+          // 이전 타겟 그룹으로 방향 전환
+          def previousTargetGroup = currentTargetGroup.contains('blue') ? BACKEND_GREEN_TG_ARN : BACKEND_BLUE_TG_ARN
+          sh "aws elbv2 modify-listener --listener-arn ${BACKEND_LISTENER_ARN} --default-actions Type=forward,TargetGroupArn=${previousTargetGroup}"
+          
+          echo "백엔드 트래픽이 이전 환경으로 전환되었습니다."
         }
       }
     }
@@ -342,8 +456,8 @@ pipeline {
       steps {
         // Discord로 롤백 알림
         discordSend(
-          title: "ROLLBACK ALERT: ${params.ENVIRONMENT}",
-          description: "서비스 '${params.SERVICE}'가 버전 ${params.VERSION}으로 롤백되었습니다.",
+          title: "ROLLBACK ALERT: ${params.ENVIRONMENT} - ${params.TIER}",
+          description: "서비스 '${params.SERVICE}'의 ${params.TIER}가 버전 ${params.VERSION}으로 롤백되었습니다.",
           footer: "Manual Rollback",
           link: env.BUILD_URL,
           result: currentBuild.currentResult
@@ -519,31 +633,65 @@ Discord 알림 예시:
 
 ### 환경 설정 관리
 
-환경별 설정 파일 관리 방법:
+3티어 아키텍처에 맞는 환경별 설정 파일 관리 방법:
 
 1. **설정 구조**:
    ```
    configs/
    ├── dev/
-   │   ├── application.yml
-   │   └── env.js
+   │   ├── frontend/
+   │   │   ├── env.js
+   │   │   └── nginx.conf
+   │   ├── backend/
+   │   │   └── application.yml
+   │   └── database/
+   │       └── postgresql.conf
    └── prod/
-       ├── application.yml
-       └── env.js
+       ├── frontend/
+       │   ├── env.js
+       │   └── nginx.conf
+       ├── backend/
+       │   └── application.yml
+       └── database/
+           └── postgresql.conf
    ```
 
-2. **민감한 정보 처리**:
+2. **티어별 구성 파일 분리**:
+   - **프론트엔드 구성**:
+     - 프록시 설정 (nginx.conf)
+     - 환경 변수 (env.js)
+   - **백엔드 구성**:
+     - 애플리케이션 설정 (application.yml)
+     - DB 접속 정보 (데이터베이스 IP 주소 포함)
+   - **데이터베이스 구성**:
+     - PostgreSQL 설정 (postgresql.conf)
+     - 보안 설정 (pg_hba.conf)
+
+3. **민감한 정보 처리**:
    - Jenkins Credentials에 저장된 비밀값 배포 시 주입
    - 예시:
      ```groovy
-     withCredentials([string(credentialsId: 'db-password-${params.ENVIRONMENT}', variable: 'DB_PASSWORD')]) {
-       sh "sed -i 's|__DB_PASSWORD__|${DB_PASSWORD}|g' configs/${params.ENVIRONMENT}/application.yml"
+     // 백엔드 애플리케이션 설정에 DB 접속 정보 주입
+     withCredentials([
+       string(credentialsId: 'db-host-${params.ENVIRONMENT}', variable: 'DB_HOST'),
+       string(credentialsId: 'db-port-${params.ENVIRONMENT}', variable: 'DB_PORT'),
+       string(credentialsId: 'db-name-${params.ENVIRONMENT}', variable: 'DB_NAME'),
+       string(credentialsId: 'db-user-${params.ENVIRONMENT}', variable: 'DB_USER'),
+       string(credentialsId: 'db-password-${params.ENVIRONMENT}', variable: 'DB_PASSWORD')
+     ]) {
+       sh """
+         sed -i 's|__DB_HOST__|${DB_HOST}|g' configs/${params.ENVIRONMENT}/backend/application.yml
+         sed -i 's|__DB_PORT__|${DB_PORT}|g' configs/${params.ENVIRONMENT}/backend/application.yml
+         sed -i 's|__DB_NAME__|${DB_NAME}|g' configs/${params.ENVIRONMENT}/backend/application.yml
+         sed -i 's|__DB_USER__|${DB_USER}|g' configs/${params.ENVIRONMENT}/backend/application.yml
+         sed -i 's|__DB_PASSWORD__|${DB_PASSWORD}|g' configs/${params.ENVIRONMENT}/backend/application.yml
+       """
      }
      ```
 
 ### 데이터베이스 마이그레이션 전략
 
-PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
+별도 EC2에 설치된 PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
 
 1. **SQL 스크립트 기반 마이그레이션**:
    - 버전별 SQL 스크립트 수동 관리
@@ -553,7 +701,11 @@ PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
    - 마이그레이션 전 PostgreSQL DB 백업 생성
    - 실패 시 백업에서 복원
 
-3. **마이그레이션 파이프라인 통합**:
+3. **DB 접속을 위한 보안 설정**:
+   - 데이터베이스 서브넷에서만 접근 가능하도록 보안그룹 설정
+   - 백엔드 서버의 IP만 허용하는 pg_hba.conf 설정
+
+4. **마이그레이션 파이프라인 통합**:
    ```groovy
    stage('Database Migration') {
      when {
@@ -565,9 +717,9 @@ PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
          def timestamp = new Date().format('yyyyMMdd-HHmmss')
          def backupPath = "/db_backups/${params.ENVIRONMENT}-${timestamp}"
          
-         sshagent(["${params.ENVIRONMENT}-server-key"]) {
-           // 백업 디렉토리 생성
-           sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'mkdir -p ${backupPath}'"
+         sshagent(["${params.ENVIRONMENT}-db-server-key"]) {
+           // 별도 DB 서버에 접속하여 백업 수행
+           sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_SERVER_IP} 'mkdir -p ${backupPath}'"
            
            // PostgreSQL 백업
            withCredentials([
@@ -575,25 +727,30 @@ PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
              string(credentialsId: "db-password-${params.ENVIRONMENT}", variable: 'DB_PASSWORD')
            ]) {
              sh """
-               ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'PGPASSWORD=${DB_PASSWORD} pg_dump -U ${DB_USER} -h localhost -d ${DB_NAME} -F c -f ${backupPath}/${DB_NAME}.dump'
+               ssh -o StrictHostKeyChecking=no ec2-user@${DB_SERVER_IP} 'PGPASSWORD=${DB_PASSWORD} pg_dump -U ${DB_USER} -h localhost -d ${DB_NAME} -F c -f ${backupPath}/${DB_NAME}.dump'
              """
            }
          }
        }
        
-       // SQL 스크립트 실행
-       withCredentials([
-         string(credentialsId: "db-user-${params.ENVIRONMENT}", variable: 'DB_USER'),
-         string(credentialsId: "db-password-${params.ENVIRONMENT}", variable: 'DB_PASSWORD')
-       ]) {
+       // SQL 스크립트 전송 및 실행
+       sshagent(["${params.ENVIRONMENT}-db-server-key"]) {
+         // 마이그레이션 스크립트 DB 서버로 복사
+         sh "scp -r sql_migrations/* ec2-user@${DB_SERVER_IP}:~/scripts/"
+         
          // 마이그레이션 스크립트 실행
-         sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'cd ~/scripts && PGPASSWORD=${DB_PASSWORD} ./apply-pg-migrations.sh ${DB_NAME} ${DB_USER} localhost'"
+         withCredentials([
+           string(credentialsId: "db-user-${params.ENVIRONMENT}", variable: 'DB_USER'),
+           string(credentialsId: "db-password-${params.ENVIRONMENT}", variable: 'DB_PASSWORD')
+         ]) {
+           sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_SERVER_IP} 'cd ~/scripts && PGPASSWORD=${DB_PASSWORD} ./apply-pg-migrations.sh ${DB_NAME} ${DB_USER} localhost'"
+         }
        }
      }
    }
    ```
 
-위 코드는 EC2에 설치된 PostgreSQL을 사용하도록 수정되었습니다. MySQL 관련 명령어 대신 `pg_dump`와 PostgreSQL 명령어를 사용하고, 환경 변수 `PGPASSWORD`를 통해 인증을 처리합니다.
+위 코드는 별도 EC2에 설치된 PostgreSQL을 사용하도록 수정되었습니다. 데이터베이스 서버에 SSH로 접속하여 명령을 실행하고, 백업 및 마이그레이션을 수행합니다.
 
 ---
 
@@ -643,22 +800,41 @@ flowchart TD
 
     %% 개발 환경 배포
     subgraph DevEnv["개발 환경 (dev 브랜치)"]
-        validate --> dev_deploy["Dev 서버 배포"]
-        dev_deploy --> dev_health["헬스 체크"]
-        dev_health -- "실패" --> dev_rollback["개발 환경 롤백"]
-        dev_health -- "성공" --> prod_approval["프로덕션 배포 승인 요청"]
+        validate --> dev_frontend["프론트엔드<br/>배포 (퍼블릭 서브넷)"]
+        validate --> dev_backend["백엔드<br/>배포 (앱 서브넷)"]
+        dev_frontend --> dev_frontend_health["프론트엔드<br/>헬스 체크"]
+        dev_backend --> dev_backend_health["백엔드<br/>헬스 체크"]
+        dev_frontend_health -- "실패" --> dev_frontend_rollback["프론트엔드<br/>롤백"]
+        dev_backend_health -- "실패" --> dev_backend_rollback["백엔드<br/>롤백"]
+        dev_frontend_health -- "성공" --> prod_approval["프로덕션 배포<br/>승인 요청"]
+        dev_backend_health -- "성공" --> prod_approval
     end
 
     %% 프로덕션 환경 배포 (블루/그린)
     subgraph ProdEnv["프로덕션 환경 (main 브랜치)"]
-        prod_approval -- "수동 승인" --> determine["Blue/Green 환경 결정"]
-        determine --> deploy_new["새 환경 배포"]
-        deploy_new --> health_check["헬스 체크"]
-        health_check -- "성공" --> switch["로드밸런서 트래픽 전환"]
-        switch --> monitor["배포 후 모니터링"]
-        monitor -- "성공" --> success["배포 완료"]
-        monitor -- "문제 감지" --> rollback["수동 롤백<br/>(로드밸런서 원복)"]
-        health_check -- "실패" --> rollback
+        prod_approval -- "수동 승인" --> frontend_determine["프론트엔드<br/>Blue/Green 환경 결정"]
+        prod_approval -- "수동 승인" --> backend_determine["백엔드<br/>Blue/Green 환경 결정"]
+        
+        frontend_determine --> frontend_deploy["프론트엔드<br/>신규 환경 배포<br/>(퍼블릭 서브넷)"]
+        backend_determine --> backend_deploy["백엔드<br/>신규 환경 배포<br/>(앱 서브넷)"]
+        
+        frontend_deploy --> frontend_health["프론트엔드<br/>헬스 체크"]
+        backend_deploy --> backend_health["백엔드<br/>헬스 체크"]
+        
+        frontend_health -- "성공" --> frontend_switch["프론트엔드<br/>로드밸런서 전환"]
+        backend_health -- "성공" --> backend_switch["백엔드<br/>로드밸런서 전환"]
+        
+        frontend_switch --> frontend_monitor["프론트엔드<br/>모니터링"]
+        backend_switch --> backend_monitor["백엔드<br/>모니터링"]
+        
+        frontend_monitor -- "성공" --> success["배포 완료"]
+        backend_monitor -- "성공" --> success
+        
+        frontend_monitor -- "문제 감지" --> frontend_rollback["프론트엔드<br/>롤백<br/>(로드밸런서 원복)"]
+        backend_monitor -- "문제 감지" --> backend_rollback["백엔드<br/>롤백<br/>(로드밸런서 원복)"]
+        
+        frontend_health -- "실패" --> frontend_rollback
+        backend_health -- "실패" --> backend_rollback
     end
 
     %% 모니터링 시스템
@@ -668,16 +844,17 @@ flowchart TD
     end
 
     %% 데이터베이스 처리
-    subgraph Database["데이터베이스 처리"]
-        backup["PostgreSQL DB 백업 생성"] --> db_scripts["SQL 스크립트 실행"] 
+    subgraph Database["데이터베이스 처리<br/>(DB 서브넷)"]
+        backup["PostgreSQL DB 백업 생성<br/>(별도 EC2)"] --> db_scripts["SQL 스크립트 실행"] 
         db_scripts --> verify["데이터베이스 검증"]
         verify -- "실패" --> restore["백업에서 복원"]
     end
 
     %% 연결선
     validate --> Database
-    Database --> DevEnv
-    dev_health --> Monitoring
+    Database --> dev_backend
+    dev_frontend_health --> Monitoring
+    dev_backend_health --> Monitoring
     ProdEnv --> Monitoring
     Monitoring --> alerts
     
@@ -687,34 +864,41 @@ flowchart TD
     classDef yellow fill:#ffffb3,stroke:#d6d600
     classDef purple fill:#e6ccff,stroke:#cc66ff
     classDef gray fill:#f2f2f2,stroke:#a6a6a6
+    classDef blue fill:#cce6ff,stroke:#1a8cff
+    classDef orange fill:#ffebcc,stroke:#ff9900
     
     %% 스타일 적용
     class CD green
     class DevEnv yellow
     class ProdEnv purple
     class Monitoring gray
-    class Database gray
-    class rollback,dev_rollback red
+    class Database blue
+    class frontend_rollback,backend_rollback,dev_frontend_rollback,dev_backend_rollback,restore red
     class success green
+    class frontend_determine,frontend_deploy,frontend_health,frontend_switch,frontend_monitor orange
+    class backend_determine,backend_deploy,backend_health,backend_switch,backend_monitor blue
 ```
 
 ### 배포 프로세스 자동화 결과
 
 | 항목 | 이전 (2단계) | 이후 (CD 적용) |
 |------|--------------|---------------|
-| 배포 소요 시간 | 평균 40분 | 평균 8분 |
+| 배포 소요 시간 | 평균 40분 | 평균 10분 |
 | 배포 실패율 | 약 20% | < 5% |
 | 롤백 시간 | 평균 30분 | 평균 3분 이내 |
 | 환경 간 불일치 | 자주 발생 | 거의 없음 (통일된 배포 스크립트) |
 | 배포 추적성 | 부분적 기록 | Jenkins 이력 기반 완전 추적 |
 | 운영 부담 | 높음 (수동 배포) | 낮음 (자동화 및 알림) |
+| 티어 분리 | 없음 (단일 서버) | 완전 분리 (3티어 아키텍처) |
 
 ### 변경 사항 요약
 
 - **CI → CD 파이프라인 확장**: Jenkins Pipeline을 통한 빌드부터 배포까지 자동화
+- **3티어 아키텍처 도입**: 프론트엔드(퍼블릭 서브넷), 백엔드(앱 서브넷), 데이터베이스(DB 서브넷)로 분리
 - **이원화된 환경 구성**: 개발(dev)과 프로덕션(main) 환경으로 단순화하여 관리 효율성 증대
-- **무중단 배포 구현**: 로드 밸런서 기반 블루/그린 배포로 서비스 중단 없는 업데이트
-- **롤백 메커니즘 구축**: 문제 발생 시 자동 감지 및 이전 버전으로 신속 복구
+- **티어별 무중단 배포 구현**: 각 티어별 로드 밸런서 기반 블루/그린 배포로 서비스 중단 없는 업데이트
+- **독립적 롤백 메커니즘**: 각 티어별 독립적 롤백 가능, 문제 발생 시 자동 감지 및 이전 버전으로 신속 복구
+- **데이터베이스 분리**: 데이터베이스를 별도 EC2에 설치하여 보안 및 성능 향상
 - **모니터링 및 알림 체계 강화**: Discord 기반 실시간 배포 상태 알림
 
 ---
