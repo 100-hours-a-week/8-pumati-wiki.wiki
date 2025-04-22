@@ -799,40 +799,84 @@ LOG_LEVEL=INFO
 
 ```mermaid
 graph TD
-    subgraph "프론트엔드 CI"
-    A1[개발자가 GitHub에 Push] --> B1[Jenkins 감지]
-    B1 --> C1[Checkout]
-    C1 --> D1[환경설정: dev/main]
-    D1 --> E1[의존성 설치]
-    E1 --> F1[Lint]
-    F1 --> G1[테스트]
-    G1 --> H1[빌드]
-    H1 --> I1[산출물 저장]
-    I1 --> J1[Discord 알림]
+    %% 메인 트리거 이벤트
+    DEV_PUSH[개발자 GitHub Push] --> |트리거| JENKINS_DETECT[Jenkins 웹훅 감지]
+    PR_CREATE[Pull Request 생성/업데이트] --> |트리거| JENKINS_DETECT
+    SCHED[주간 예약 빌드] --> |트리거| JENKINS_DETECT
+
+    %% 브랜치 분기
+    JENKINS_DETECT --> BRANCH_CHECK{브랜치 확인}
+    BRANCH_CHECK --> |dev 브랜치| DEV_ENV[개발 환경 설정]
+    BRANCH_CHECK --> |main 브랜치| PROD_ENV[프로덕션 환경 설정]
+
+    %% 프론트엔드 CI 파이프라인 (확장)
+    subgraph "프론트엔드 CI 파이프라인"
+        FE_CHECKOUT[코드 체크아웃] --> FE_ENV_SETUP[환경 설정 적용]
+        FE_ENV_SETUP --> FE_NPM_INSTALL[npm ci로 의존성 설치]
+        FE_NPM_INSTALL --> FE_LINT[ESLint/Prettier 검사]
+        FE_LINT --> |통과| FE_TEST[Jest 단위 테스트]
+        FE_LINT --> |실패| FE_DISCORD_FAIL[Discord 실패 알림]
+        FE_TEST --> |통과| FE_BUILD[Next.js 빌드]
+        FE_TEST --> |실패| FE_DISCORD_FAIL
+        FE_BUILD --> |통과| FE_ARTIFACT[S3에 빌드 산출물 저장]
+        FE_BUILD --> |실패| FE_DISCORD_FAIL
+        FE_ARTIFACT --> FE_DEPLOY_NOTICE[배포 중 알림 페이지 설정]
+        FE_DEPLOY_NOTICE --> FE_DISCORD_SUCCESS[Discord 성공 알림]
     end
-    
-    subgraph "백엔드 CI"
-    A2[개발자가 GitHub에 Push] --> B2[Jenkins 감지]
-    B2 --> C2[Checkout]
-    C2 --> D2[환경설정: dev/main]
-    D2 --> E2[정적 분석]
-    E2 --> F2[테스트]
-    F2 --> G2[빌드]
-    G2 --> H2[산출물 저장]
-    H2 --> I2[Discord 알림]
+
+    %% 백엔드 CI 파이프라인 (확장)
+    subgraph "백엔드 CI 파이프라인"
+        BE_CHECKOUT[코드 체크아웃] --> BE_ENV_SETUP[환경 설정 적용]
+        BE_ENV_SETUP --> BE_STATIC_ANALYSIS[SpotBugs/CheckStyle 정적 분석]
+        BE_STATIC_ANALYSIS --> |통과| BE_UNIT_TEST[JUnit 단위 테스트]
+        BE_STATIC_ANALYSIS --> |실패| BE_DISCORD_FAIL[Discord 실패 알림]
+        BE_UNIT_TEST --> |통과| BE_INT_TEST[통합 테스트]
+        BE_UNIT_TEST --> |실패| BE_DISCORD_FAIL
+        BE_INT_TEST --> |통과| BE_BUILD[Gradle 빌드]
+        BE_INT_TEST --> |실패| BE_DISCORD_FAIL
+        BE_BUILD --> |통과| BE_SECURITY[OWASP 보안 검사]
+        BE_BUILD --> |실패| BE_DISCORD_FAIL
+        BE_SECURITY --> |통과| BE_ARTIFACT[S3에 JAR 파일 저장]
+        BE_SECURITY --> |실패| BE_DISCORD_FAIL
+        BE_ARTIFACT --> BE_DEPLOY_NOTICE[배포 중 알림 페이지 설정]
+        BE_DEPLOY_NOTICE --> BE_DISCORD_SUCCESS[Discord 성공 알림]
     end
-    
-    subgraph "AI 서버 CI"
-    A3[개발자가 GitHub에 Push] --> B3[Jenkins 감지]
-    B3 --> C3[Checkout]
-    C3 --> D3[환경설정: dev/main]
-    D3 --> E3[의존성 설치]
-    E3 --> F3[Lint & 테스트]
-    F3 --> G3[Docker 빌드]
-    G3 --> H3[Docker 푸시]
-    H3 --> I3[Discord 알림]
+
+    %% AI 서버 CI 파이프라인 (확장)
+    subgraph "AI 서버 CI 파이프라인"
+        AI_CHECKOUT[코드 체크아웃] --> AI_ENV_SETUP[환경 설정 적용]
+        AI_ENV_SETUP --> AI_PIP_INSTALL[pip으로 의존성 설치]
+        AI_PIP_INSTALL --> AI_LINT[Flake8/Black 코드 검사]
+        AI_LINT --> |통과| AI_TEST[pytest 단위 테스트]
+        AI_LINT --> |실패| AI_DISCORD_FAIL[Discord 실패 알림]
+        AI_TEST --> |통과| AI_SECURITY[Safety 보안 검사]
+        AI_TEST --> |실패| AI_DISCORD_FAIL
+        AI_SECURITY --> |통과| AI_DOCKER_BUILD[Docker 이미지 빌드]
+        AI_SECURITY --> |실패| AI_DISCORD_FAIL
+        AI_DOCKER_BUILD --> |통과| AI_DOCKER_PUSH[Docker Registry 업로드]
+        AI_DOCKER_BUILD --> |실패| AI_DISCORD_FAIL
+        AI_DOCKER_PUSH --> AI_DEPLOY_NOTICE[배포 중 알림 페이지 설정]
+        AI_DEPLOY_NOTICE --> AI_DISCORD_SUCCESS[Discord 성공 알림]
     end
-```
+
+    %% 브랜치별 환경에 따른 플로우 연결
+    DEV_ENV --> FE_CHECKOUT & BE_CHECKOUT & AI_CHECKOUT
+    PROD_ENV --> FE_CHECKOUT & BE_CHECKOUT & AI_CHECKOUT
+
+    %% 클린업 프로세스
+    FE_DISCORD_SUCCESS & BE_DISCORD_SUCCESS & AI_DISCORD_SUCCESS --> CLEANUP[작업 공간 정리]
+    FE_DISCORD_FAIL & BE_DISCORD_FAIL & AI_DISCORD_FAIL --> CLEANUP
+
+    %% 스타일 정의
+    classDef success fill:#d0f0c0,stroke:#008000,stroke-width:2px; %% 성공 노드
+    classDef failure fill:#ffcccb,stroke:#ff0000,stroke-width:2px; %% 실패 노드
+    classDef important fill:#add8e6,stroke:#0000ff,stroke-width:2px; %% 중요 노드
+
+    %% 스타일 적용
+    class FE_DISCORD_SUCCESS,BE_DISCORD_SUCCESS,AI_DISCORD_SUCCESS success;
+    class FE_DISCORD_FAIL,BE_DISCORD_FAIL,AI_DISCORD_FAIL failure;
+    class JENKINS_DETECT,BRANCH_CHECK important;
+</code_block_to_apply_changes_from>
 
 ---
 
