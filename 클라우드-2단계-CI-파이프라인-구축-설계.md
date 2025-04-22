@@ -876,7 +876,7 @@ graph TD
     class FE_DISCORD_SUCCESS,BE_DISCORD_SUCCESS,AI_DISCORD_SUCCESS success;
     class FE_DISCORD_FAIL,BE_DISCORD_FAIL,AI_DISCORD_FAIL failure;
     class JENKINS_DETECT,BRANCH_CHECK important;
-</code_block_to_apply_changes_from>
+```    
 
 ---
 
