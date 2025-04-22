@@ -64,33 +64,16 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 
 ```mermaid
 flowchart TD
+  DEV[개발자 로컬 PC] --> BUILD[앱 빌드 및 압축 (JAR/ZIP)]
+  BUILD --> SCP_NGINX[SCP로 EC2-1 전송 (프론트)]
+  BUILD --> SCP_BACKEND[SCP로 EC2-2 전송 (백엔드)]
+  BUILD --> SCP_GCP[SCP로 GCP 전송 (AI)]
 
-%% 사용자 요청 흐름
-User[User] -->|접속| Route53[Route 53]
+  SCP_NGINX --> UNZIP_NGINX[EC2-1에서 압축 해제 및 실행]
+  SCP_BACKEND --> UNZIP_BACKEND[EC2-2에서 압축 해제 및 실행]
+  SCP_GCP --> UNZIP_GCP[GCP에서 압축 해제 및 실행]
 
-subgraph AWS
-  direction TB
-
-  Route53 --> Nginx[Nginx EC2-1]
-  Nginx -->|정적 요청| NextJS[Next.js]
-  Nginx -->|API 요청| Backend[Spring Boot EC2-2]
-  Backend --> Postgres[PostgreSQL]
-  Backend -->|AI 요청| GCP_AI[GCP AI Proxy]
-  Backend -->|S3 응답 전달| Nginx
-  NextJS -->|렌더링| User
-
-  Dev[Dev PC] -->|배포| Nginx
-  Dev -->|배포| Backend
-  Backend -->|DB 백업| S3
-end
-
-subgraph GCP
-  direction TB
-
-  FastAPI[FastAPI AI 서버]
-  GCP_AI --> FastAPI
-  FastAPI -->|결과 저장| S3
-end
+  UNZIP_BACKEND --> S3_DB[S3로 DB 백업 저장]
 ```
 
 💡 구성 요소 설명 테이블
