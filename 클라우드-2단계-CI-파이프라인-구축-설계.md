@@ -463,21 +463,92 @@ pipeline {
 
     stage('배포 중 알림') {
       steps {
-        // 사용자에게 배포 중임을 알리는 유지보수 페이지 생성
-        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        // 유지보수 HTML 페이지 생성 (더 보기 좋은 디자인)
+        sh '''
+        cat > /var/www/html/maintenance.html << 'EOF'
+        <!DOCTYPE html>
+        <html lang="ko">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>시스템 점검 중</title>
+          <style>
+            body {
+              font-family: 'Noto Sans KR', sans-serif;
+              background-color: #f8f9fa;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              margin: 0;
+            }
+            .maintenance-container {
+              text-align: center;
+              background-color: white;
+              border-radius: 10px;
+              padding: 40px;
+              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+              max-width: 500px;
+            }
+            h1 {
+              color: #343a40;
+              margin-bottom: 20px;
+            }
+            p {
+              color: #495057;
+              font-size: 18px;
+              line-height: 1.6;
+            }
+            .emoji {
+              font-size: 60px;
+              margin-bottom: 20px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="maintenance-container">
+            <div class="emoji">🛠️</div>
+            <h1>점검 중입니다</h1>
+            <p>더 나은 서비스를 위해 시스템 업데이트를 진행하고 있습니다.</p>
+            <p>잠시 후 다시 접속해 주세요.</p>
+            <p>예상 완료 시간: <span id="completion-time">약 10분 이내</span></p>
+          </div>
+        </body>
+        </html>
+        EOF
+        '''
         
-        // 기존 Nginx 설정 백업
-        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        // Nginx 설정 백업
+        sh 'sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
         
-        // 유지보수 모드를 위한 임시 Nginx 설정 적용
-        // 503 상태 코드와 함께 유지보수 페이지 표시
-        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        // 유지보수 모드 Nginx 설정 적용
+        sh '''
+        sudo tee /etc/nginx/sites-available/default > /dev/null << 'EOF'
+        server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+          
+          root /var/www/html;
+          index maintenance.html;
+          
+          server_name _;
+          
+          location / {
+            try_files /maintenance.html =503;
+            add_header Retry-After 300;
+          }
+        }
+        EOF
+        '''
         
-        // Nginx 설정 문법 검사 (오류 방지)
+        // Nginx 설정 문법 검사
         sh 'sudo nginx -t'
         
-        // Nginx 설정 적용 (서비스 중단 없이 재로딩)
+        // Nginx 설정 적용
         sh 'sudo systemctl reload nginx'
+        
+        // 배포 시작 알림
+        sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"🔄 배포가 시작되었습니다. 서비스가 점검 모드로 전환되었습니다.\"}' ${DISCORD_WEBHOOK}"
       }
     }
   }
@@ -583,20 +654,92 @@ pipeline {
 
     stage('배포 중 알림') {
       steps {
-        // 유지보수 페이지 준비
-        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        // 유지보수 HTML 페이지 생성 (더 보기 좋은 디자인)
+        sh '''
+        cat > /var/www/html/maintenance.html << 'EOF'
+        <!DOCTYPE html>
+        <html lang="ko">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>시스템 점검 중</title>
+          <style>
+            body {
+              font-family: 'Noto Sans KR', sans-serif;
+              background-color: #f8f9fa;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              margin: 0;
+            }
+            .maintenance-container {
+              text-align: center;
+              background-color: white;
+              border-radius: 10px;
+              padding: 40px;
+              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+              max-width: 500px;
+            }
+            h1 {
+              color: #343a40;
+              margin-bottom: 20px;
+            }
+            p {
+              color: #495057;
+              font-size: 18px;
+              line-height: 1.6;
+            }
+            .emoji {
+              font-size: 60px;
+              margin-bottom: 20px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="maintenance-container">
+            <div class="emoji">��️</div>
+            <h1>점검 중입니다</h1>
+            <p>더 나은 서비스를 위해 시스템 업데이트를 진행하고 있습니다.</p>
+            <p>잠시 후 다시 접속해 주세요.</p>
+            <p>예상 완료 시간: <span id="completion-time">약 10분 이내</span></p>
+          </div>
+        </body>
+        </html>
+        EOF
+        '''
         
-        // 기존 Nginx 설정 백업
-        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        // Nginx 설정 백업
+        sh 'sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
         
         // 유지보수 모드 Nginx 설정 적용
-        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        sh '''
+        sudo tee /etc/nginx/sites-available/default > /dev/null << 'EOF'
+        server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+          
+          root /var/www/html;
+          index maintenance.html;
+          
+          server_name _;
+          
+          location / {
+            try_files /maintenance.html =503;
+            add_header Retry-After 300;
+          }
+        }
+        EOF
+        '''
         
         // Nginx 설정 문법 검사
         sh 'sudo nginx -t'
         
-        // Nginx 설정 적용 (부드러운 재시작)
+        // Nginx 설정 적용
         sh 'sudo systemctl reload nginx'
+        
+        // 배포 시작 알림
+        sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"🔄 배포가 시작되었습니다. 서비스가 점검 모드로 전환되었습니다.\"}' ${DISCORD_WEBHOOK}"
       }
     }
   }
@@ -719,20 +862,92 @@ pipeline {
 
     stage('배포 중 알림') {
       steps {
-        // 유지보수 페이지 준비
-        sh 'echo "배포 중입니다. 잠시 후 다시 시도해주세요." > /var/www/html/maintenance.html'
+        // 유지보수 HTML 페이지 생성 (더 보기 좋은 디자인)
+        sh '''
+        cat > /var/www/html/maintenance.html << 'EOF'
+        <!DOCTYPE html>
+        <html lang="ko">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>시스템 점검 중</title>
+          <style>
+            body {
+              font-family: 'Noto Sans KR', sans-serif;
+              background-color: #f8f9fa;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              margin: 0;
+            }
+            .maintenance-container {
+              text-align: center;
+              background-color: white;
+              border-radius: 10px;
+              padding: 40px;
+              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+              max-width: 500px;
+            }
+            h1 {
+              color: #343a40;
+              margin-bottom: 20px;
+            }
+            p {
+              color: #495057;
+              font-size: 18px;
+              line-height: 1.6;
+            }
+            .emoji {
+              font-size: 60px;
+              margin-bottom: 20px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="maintenance-container">
+            <div class="emoji">🛠️</div>
+            <h1>점검 중입니다</h1>
+            <p>더 나은 서비스를 위해 시스템 업데이트를 진행하고 있습니다.</p>
+            <p>잠시 후 다시 접속해 주세요.</p>
+            <p>예상 완료 시간: <span id="completion-time">약 10분 이내</span></p>
+          </div>
+        </body>
+        </html>
+        EOF
+        '''
         
-        // 기존 Nginx 설정 백업
-        sh 'sudo mv /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
+        // Nginx 설정 백업
+        sh 'sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak'
         
         // 유지보수 모드 Nginx 설정 적용
-        sh 'echo "server { listen 80; server_name example.com; location / { root /var/www/html; try_files /maintenance.html =503; } }" > /etc/nginx/sites-available/default'
+        sh '''
+        sudo tee /etc/nginx/sites-available/default > /dev/null << 'EOF'
+        server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+          
+          root /var/www/html;
+          index maintenance.html;
+          
+          server_name _;
+          
+          location / {
+            try_files /maintenance.html =503;
+            add_header Retry-After 300;
+          }
+        }
+        EOF
+        '''
         
         // Nginx 설정 문법 검사
         sh 'sudo nginx -t'
         
-        // Nginx 설정 적용 (서비스 중단 없이 재로딩)
+        // Nginx 설정 적용
         sh 'sudo systemctl reload nginx'
+        
+        // 배포 시작 알림
+        sh "curl -X POST -H 'Content-Type: application/json' -d '{\"content\":\"🔄 배포가 시작되었습니다. 서비스가 점검 모드로 전환되었습니다.\"}' ${DISCORD_WEBHOOK}"
       }
     }
   }
