@@ -61,6 +61,8 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 - Route53과 S3는 **도메인 관리 및 정적 리소스 전달**을 담당
 
 ## 2-5. 배포 플로우 차트
+
+```mermaid
 flowchart TD
 
 %% 사용자 요청 흐름
@@ -92,6 +94,7 @@ subgraph GCP
   GCP_AI --> FastAPI
   FastAPI -->|이미지 저장| S3
 end
+```
 
 ---
 
