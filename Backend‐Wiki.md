@@ -31,12 +31,12 @@
 
 설정 항목 | 값 | 설명
 -- | -- | --
-charset | utf-8 | 
-end_of_line | lf | 
-indent_style | space | 
-insert_final_newline | true | 
-trim_trailing_whitespace | true | 
-max_line_length | 120 | 
+charset | utf‑8 | 문자 인코딩
+end_of_line | lf | 줄바꿈 방식
+indent_style | space | 들여쓰기 방식
+insert_final_newline | true | 파일 끝 개행
+trim_trailing_whitespace | true | 불필요 공백 제거
+max_line_length | 130 | 한 줄 최대 길이
 
 ### 2. CheckStyle 설정
 > 예시 <br>
@@ -75,16 +75,16 @@ import 순서 |
 
 타입 | 설명
 -- | --
-build | 
-chore | 
-content | 
-docs | 
-feat | 
-fix | 
-refactor | 
-style | 
-test | 
-deploy | 
+feat | 기능 추가
+refactor | 리팩터링
+style | 스타일(비기능)
+test | 테스트 코드
+fix | 버그 수정
+docs | 문서 수정
+build | 빌드 설정
+ci | CI 설정
+deploy | 배포
+chore | 설정 변경
 
 #### 커밋 메시지 형식
 <pre><code>type: 제목 (#이슈번호)
