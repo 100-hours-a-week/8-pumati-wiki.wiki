@@ -53,12 +53,45 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 3. PostgreSQL 데이터베이스는 EC2 내에서 직접 운영되며, EC2-2 인스턴스에서 주기적으로 **S3로 백업**이 이뤄짐.
 4. AI 서버는 GCP에서 독립적으로 운영되며, 결과물을 S3에 저장함으로써 **AWS와 연동**되는 구조를 유지함.
 
-### 💡 주요 포인트 요약
+## 2-4. 주요 포인트 정리
 
 - 프론트/백 모두 EC2에 배포되며, **Nginx + Reverse Proxy**를 통해 요청이 분기됨
 - DB는 백엔드 EC2 내부 PostgreSQL 사용
 - AI 기능은 GCP에서 독립 실행되고, 결과 이미지는 S3에 업로드됨
 - Route53과 S3는 **도메인 관리 및 정적 리소스 전달**을 담당
+
+## 2-5. 배포 플로우 차트
+flowchart TD
+
+%% 사용자 요청 흐름
+User[사용자 브라우저] -->|접속 요청| Route53[Route 53<br>도메인 라우팅]
+
+subgraph AWS
+  direction TB
+  Route53 --> Nginx[Nginx (EC2-1)<br>443 포트 수신]
+
+  Nginx -->|정적 요청| NextJS[Next.js (3000번 포트)]
+  Nginx -->|API 요청| Backend[Spring Boot (EC2-2)<br>8080 포트]
+
+  Backend --> Postgres[(PostgreSQL<br>5432 포트)]
+  Backend -->|AI 분석 요청| GCP_AI[AI 서버로 요청 전달]
+
+  GCP_AI -.->|결과 URL| Backend
+  Backend -->|응답| Nginx
+  NextJS -->|렌더링 결과| User
+
+  Dev[개발자 로컬] -->|SCP| Nginx
+  Dev -->|SCP| Backend
+
+  Backend -->|백업| S3[(S3<br>DB 백업 저장소)]
+end
+
+subgraph GCP
+  direction TB
+  FastAPI[FastAPI 서버<br>AI 추론 처리]
+  GCP_AI --> FastAPI
+  FastAPI -->|이미지 저장| S3
+end
 
 ---
 
@@ -388,6 +421,7 @@ AI 서버는 백엔드 API의 요청을 받아 inference 결과만 반환하는 
   pg_dump -U myuser -d mydb --schema-only > /tmp/schema_after.sql
   diff /tmp/schema_before.sql /tmp/schema_after.sql
   ```
+
 ---
 
 ### 한계 분석
@@ -428,18 +462,6 @@ F --> G[배포 완료]
 
 ---
 
-##  수작업 vs 자동화 비교
-
-| 항목 | 수작업 배포 | 자동화 배포 |
-|------|-------------|-------------|
-| 배포 속도 | 느림 (10~20분) | 빠름 (수초~수분) |
-| 다운타임 | 필연적 존재 | 무중단 가능 |
-| 실수 발생 | 사람에 의존, 잦음 | 자동 검증으로 최소화 |
-| 재현성 | 낮음 | 높음 (스크립트 기반) |
-| 확장성 | 없음 | 컨테이너, 다중 노드 확장 가능 |
-
----
-
 ## 📋 배포 절차 설명서
 
 ### 담당자 역할 및 책임
@@ -462,163 +484,5 @@ F --> G[배포 완료]
 | 서비스 재시작 | 각 서버 프로세스 재시작 및 구동 확인 | 5분 | 각 담당 개발자 |
 | 배포 검증 | 주요 기능 테스트 및 모니터링 | 10분 | 모든 개발자 |
 | **총 소요 시간** | **전체 배포 프로세스 (병렬 작업 포함)** | **약 20-25분** | - |
-
-# 상세 배포 절차
-
-#### 1. 배포 전 준비 (배포 당일 오전 9:30)
-
-- 명령어를 자신의 환경에 맞게 수정해서 사용하세요.
-
-1. 클라우드 담당자는 디스코드 채널에 배포 시작 공지
-2. 백엔드, ai 개발자는 PostgreSQL 백업 실행
-   ```bash
-   # EC2-2 서버에서 실행
-   pg_dump -U backend_user -d backend_db -f /tmp/backup_$(date +%Y%m%d).sql
-   
-   # 백업 파일을 로컬 개발 환경으로 다운로드
-   scp -i ~/.ssh/my-key.pem ubuntu@{EC2-2-IP}:/tmp/backup_$(date +%Y%m%d).sql ./backups/
-   
-   # AWS S3에 백업 파일 업로드 (장기 보관용)
-   aws s3 cp /tmp/backup_$(date +%Y%m%d).sql s3://mycompany-db-backups/
-   ```
-3. 백엔드, ai 개발자는 데이터베이스 스키마 변경 사항 검토
-   ```bash
-   # 스키마 변경이 필요한 경우 마이그레이션 스크립트 준비
-   cat > /tmp/migration_$(date +%Y%m%d).sql << EOF
-   -- 스키마 변경 SQL 구문
-   ALTER TABLE users ADD COLUMN last_login TIMESTAMP;
-   -- 기타 변경 사항
-   EOF
-   ```
-4. 각 개발자는 자신의 코드 최종 점검 및 패키징
-
-#### 2. 프론트엔드 배포
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-1-IP}` | 프론트엔드 개발자 | 1분 |
-| 기존 프로세스 종료 | `ps -ef \| grep node \| grep -v grep \| awk '{print $2}' \| xargs kill -9` | 프론트엔드 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./frontend/ ubuntu@{EC2-1-IP}:~/frontend/` | 프론트엔드 개발자 | 2분 |
-| 환경변수 설정 | `cp .env.production .env.local` | 프론트엔드 개발자 | 1분 |
-| 빌드 및 실행 | `cd ~/frontend && npm install && npm run build && nohup npm run start > frontend.log 2>&1 &` | 프론트엔드 개발자 | 3분 |
-| **다운타임** | - | - | **약 5분** |
-
-#### 3. 백엔드 배포
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-2-IP}` | 백엔드 개발자 | 1분 |
-| DB 서비스 확인 | `sudo systemctl status postgresql` | 백엔드 개발자 | 1분 |
-| DB 마이그레이션 실행 | `psql -U backend_user -d backend_db -f /tmp/migration_$(date +%Y%m%d).sql` | 백엔드 개발자 | 2분 |
-| 기존 프로세스 종료 | `ps -ef \| grep java \| grep -v grep \| awk '{print $2}' \| xargs kill -15` | 백엔드 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./backend/ ubuntu@{EC2-2-IP}:~/backend/` | 백엔드 개발자 | 2분 |
-| 빌드 | `cd ~/backend && ./gradlew clean build` | 백엔드 개발자 | 2-3분 |
-| 실행 | `nohup java -jar build/libs/myapp.jar --spring.profiles.active=prod > backend.log 2>&1 &` | 백엔드 개발자 | 1분 |
-| DB 연결 확인 | `tail -f backend.log | grep "Database connection"` | 백엔드 개발자 | 1분 |
-| **다운타임** | - | - | **약 45초** |
-
-#### 4. AI 서버 배포
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-3-IP}` | AI 개발자 | 1분 |
-| DB 서비스 확인 | `sudo systemctl status postgresql` | AI 개발자 | 1분 |
-| DB 마이그레이션 실행 | `psql -U ai_user -d ai_db -f /tmp/ai_migration_$(date +%Y%m%d).sql` | AI 개발자 | 2분 |
-| 기존 프로세스 종료 | `ps -ef \| grep python \| grep -v grep \| awk '{print $2}' \| xargs kill -15` | AI 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./ai/ ubuntu@{EC2-3-IP}:~/ai/` | AI 개발자 | 1-2분 |
-| 의존성 설치 | `cd ~/ai && pip install -r requirements.txt` | AI 개발자 | 1-2분 |
-| 실행 | `nohup python3 app.py > ai.log 2>&1 &` | AI 개발자 | 1분 |
-| DB 연결 확인 | `tail -f ai.log | grep "Database"` | AI 개발자 | 1분 |
-| **다운타임** | - | - | **약 30초** |
-
-#### 5. 배포 검증
-
-| 검증 항목 | 방법 | 담당자 | 소요 시간 |
-|----------|------|--------|----------|
-| 프론트엔드 접속 | 웹브라우저로 서비스 URL 접속 | 클라우드 엔지니어 | 1분 |
-| 백엔드 API 테스트 | 주요 API 엔드포인트 호출 테스트 | 백엔드 개발자 | 3분 |
-| DB 연결 확인 | 백엔드 로그 확인, 간단한 CRUD 테스트 | 백엔드 개발자 | 2분 |
-| AI 기능 테스트 | AI 추론 API 호출 테스트 | AI 개발자 | 3분 |
-| 통합 기능 테스트 | E2E 테스트 시나리오 실행 | 클라우드 엔지니어 | 5분 |
-
-#### 6. 롤백 계획 (문제 발생 시)
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| 문제 발견 시 보고 | 디스코드 채널에 문제 내용 공유 | 문제 발견자 | 즉시 |
-| 백엔드 DB 백업 복구 준비 | `scp -i ~/.ssh/my-key.pem ./backups/backend_backup_$(date +%Y%m%d).sql ubuntu@{EC2-2-IP}:/tmp/` | 백엔드 개발자 | 2분 |
-| AI DB 백업 복구 준비 | `scp -i ~/.ssh/my-key.pem ./backups/ai_backup_$(date +%Y%m%d).sql ubuntu@{EC2-3-IP}:/tmp/` | AI 개발자 | 2분 |
-| 백엔드 DB 복구 | `psql -U backend_user -d backend_db -f /tmp/backend_backup_$(date +%Y%m%d).sql` | 백엔드 개발자 | 5분 |
-| AI DB 복구 | `psql -U ai_user -d ai_db -f /tmp/ai_backup_$(date +%Y%m%d).sql` | AI 개발자 | 5분 |
-| 이전 버전 재배포 | 각 서버별 이전 버전 재배포 | 각 담당 개발자 | 15-20분 |
-
-#### 7. 데이터베이스 관리 상세 절차
-
-##### 7.1 정기 백업 계획
-- **일일 백업**: 매일 새벽 3시 자동화된 스크립트로 DB 덤프 생성
-  ```bash
-  # EC2-2 서버 (/etc/cron.d/db-backup 파일에 추가)
-  0 3 * * * ubuntu pg_dump -U backend_user -d backend_db -f /backups/backend/daily/backup_$(date +\%Y\%m\%d).sql
-  
-  # EC2-3 서버 (/etc/cron.d/db-backup 파일에 추가)
-  0 3 * * * ubuntu pg_dump -U ai_user -d ai_db -f /backups/ai/daily/backup_$(date +\%Y\%m\%d).sql
-  ```
-- **주간 백업**: 매주 일요일 S3로 백업 파일 전송
-  ```bash
-  # EC2-2 서버 (/etc/cron.d/db-backup 파일에 추가)
-  0 4 * * 0 ubuntu aws s3 sync /backups/backend/daily/ s3://mycompany-db-backups/backend/weekly/
-  
-  # EC2-3 서버 (/etc/cron.d/db-backup 파일에 추가)
-  0 4 * * 0 ubuntu aws s3 sync /backups/ai/daily/ s3://mycompany-db-backups/ai/weekly/
-  ```
-
-##### 7.2 EC2 재시작 후 데이터베이스 복구 절차
-1. EC2 인스턴스가 재시작된 경우
-   ```bash
-   # PostgreSQL 서비스 상태 확인
-   sudo systemctl status postgresql
-   
-   # 서비스가 중지된 경우 시작
-   sudo systemctl start postgresql
-   
-   # 데이터베이스 연결 확인
-   sudo -u postgres psql -c "\l"
-   ```
-
-2. 데이터베이스 손상이 발생한 경우
-   ```bash
-   # 손상된 DB 삭제
-   sudo -u postgres psql -c "DROP DATABASE IF EXISTS mydb;"
-   
-   # 새 DB 생성
-   sudo -u postgres psql -c "CREATE DATABASE mydb;"
-   
-   # 최근 백업에서 복구
-   sudo -u postgres psql -d mydb -f /backups/daily/backup_$(ls -t /backups/daily/ | head -1)
-   ```
-
-3. 백업 파일이 손상된 경우
-   ```bash
-   # S3에서 백업 파일 복원
-   aws s3 cp s3://mycompany-db-backups/weekly/backup_YYYYMMDD.sql /tmp/
-   
-   # 복원된 파일로 데이터베이스 복구
-   sudo -u postgres psql -d mydb -f /tmp/backup_YYYYMMDD.sql
-   ```
-
-##### 7.3 데이터베이스 마이그레이션 관리
-- 모든 스키마 변경은 버전 관리되는 SQL 스크립트로 문서화
-- 마이그레이션 실행 전후 스키마 검증 필수
-  ```bash
-  # 마이그레이션 전 스키마 덤프
-  pg_dump -U myuser -d mydb --schema-only > /tmp/schema_before.sql
-  
-  # 마이그레이션 실행
-  psql -U myuser -d mydb -f migration_script.sql
-  
-  # 마이그레이션 후 스키마 덤프 및 비교
-  pg_dump -U myuser -d mydb --schema-only > /tmp/schema_after.sql
-  diff /tmp/schema_before.sql /tmp/schema_after.sql
-  ```
 
 ---
