@@ -19,13 +19,10 @@
 | `/api/projects/{projectId}/ai-comments`       | POST   | 생성된 댓글 결과를 전달 (여러 개의 댓글 등록, 배열 형태)            |
 | `/api/teams/{teamId}/images/badge`       | POST   | 생성된 뱃지 이미지 S3 URL을 전달                     |
 | `/api/v1/projects/github-urls`    | GET   | GitHub URL 목록 조회 (AI가 전달한 정보 기반 프론트 조회용)                   |
+| `/api/chat/team/{teamId}`       | POST   | 사용자가 특정 팀에게 자연어로 질문하면, AI가 팀별 깃허브 업데이트 기반으로 답변 생성            |
 
 [BE API](https://docs.google.com/spreadsheets/d/1qNipjPk-KIijezN7nLtT1a6lQQy5DS0XM7w0wLd3mrw/edit?gid=1878554884#gid=1878554884)
 
-### AI → FE API
-| 엔드포인트                  | 메서드 | 기능 설명                                                         |
-|------------------------------|--------|--------------------------------------------------------------------|
-| `/api/chat/team/{teamId}`       | POST   | 사용자가 특정 팀에게 자연어로 질문하면, AI가 팀별 깃허브 업데이트 기반으로 답변 생성            |
 ---
 
 ## 2. API의 입력(JSON)과 출력 형식에 대한 명세서
