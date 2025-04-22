@@ -66,33 +66,33 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 flowchart TD
 
 %% 사용자 요청 흐름
-User[사용자 브라우저] -->|접속 요청| Route53[Route 53<br>도메인 라우팅]
+User[사용자 브라우저] -->|접속 요청| Route53[Route 53\ndomain routing]
 
 subgraph AWS
   direction TB
-  Route53 --> Nginx[Nginx (EC2-1)<br>443 포트 수신]
+  Route53 --> Nginx[Nginx (EC2-1)\nHTTPS 443 수신]
 
-  Nginx -->|정적 요청| NextJS[Next.js (3000번 포트)]
-  Nginx -->|API 요청| Backend[Spring Boot (EC2-2)<br>8080 포트]
+  Nginx -->|정적 요청| NextJS[Next.js\n포트 3000]
+  Nginx -->|API 요청| Backend[Spring Boot (EC2-2)\n포트 8080]
 
-  Backend --> Postgres[(PostgreSQL<br>5432 포트)]
-  Backend -->|AI 분석 요청| GCP_AI[AI 서버로 요청 전달]
+  Backend --> Postgres[PostgreSQL\n포트 5432]
+  Backend -->|AI 분석 요청| GCP_AI[→ GCP AI 서버 호출]
 
   GCP_AI -.->|결과 URL| Backend
   Backend -->|응답| Nginx
   NextJS -->|렌더링 결과| User
 
-  Dev[개발자 로컬] -->|SCP| Nginx
-  Dev -->|SCP| Backend
+  Dev[개발자 로컬] -->|SCP 배포| Nginx
+  Dev -->|SCP 배포| Backend
 
-  Backend -->|백업| S3[(S3<br>DB 백업 저장소)]
+  Backend -->|DB 백업| S3[S3 저장소]
 end
 
 subgraph GCP
   direction TB
-  FastAPI[FastAPI 서버<br>AI 추론 처리]
+  FastAPI[FastAPI AI 서버\n(GCP)]
   GCP_AI --> FastAPI
-  FastAPI -->|이미지 저장| S3
+  FastAPI -->|S3에 이미지 저장| S3
 end
 ```
 
