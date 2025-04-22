@@ -58,8 +58,7 @@ Big Bang 배포는 **전체 시스템을 한 번에 교체**하는 전략으로,
 | EC2-3 | AI 서버 + DB | FastAPI, PostgreSQL |
 
 3-2. AWS 인프라 아키텍처 구성도
-![](https://www.notion.so/image/attachment%3A141caed6-ab17-4dbd-8ab5-70ed83b00984%3A%E1%84%89%E1%85%B3%E1%84%8F%E1%85%B3%E1%84%85%E1%85%B5%E1%86%AB%E1%84%89%E1%85%A3%E1%86%BA_2025-04-21_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_5.53.42.png?table=block&id=1dcc74ec-6b06-80be-bb9f-dc78ca05efb0&spaceId=ece5807d-323b-4ceb-88de-37cb619c0efa&width=2000&userId=183d872b-594c-81e0-993a-0002f55d1850&cache=v2)
-
+<img width="989" alt="스크린샷 2025-04-21 오후 5 53 42" src="https://github.com/user-attachments/assets/7ab4d11c-67af-4fe1-b60d-bbe7edb58c6b" />
 ---
 
 ## 📦 EC2-1: 프론트
