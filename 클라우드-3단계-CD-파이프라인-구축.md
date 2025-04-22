@@ -98,7 +98,6 @@ CloudWatch 모니터링 시스템 구성:
 1. **구성 요소**:
    - **Application Load Balancer(ALB)**: 트래픽 라우팅 제어
    - **Target Groups**: Blue/Green 각각의 서버 그룹
-   - **Auto Scaling Groups**: 각 환경별 EC2 인스턴스 관리
    - **Route 53**: 도메인 관리 및 장애 조치 지원
 
 2. **배포 프로세스**:
@@ -698,18 +697,6 @@ flowchart TD
     class rollback,dev_rollback red
     class success green
 ```
-
-**참고**: 다이어그램이 보이지 않는 경우, 아래 설명을 참고하세요.
-
-해당 다이어그램은 다음과 같은 변경사항을 포함합니다:
-
-1. `[((...))]` 형태의 복잡한 노드 스타일을 제거하고 일반 노드 `["..."]`로 변경
-2. 화살표 표현을 `-->|텍스트|` 대신 `-- "텍스트" -->` 형식으로 변경
-3. 줄바꿈을 `\n` 대신 HTML 태그 `<br/>`로 변경
-4. `stroke-width` 속성 제거로 스타일 간소화
-5. `direction TB` 지시자 제거 (기본값 사용)
-
-이제 GitHub에서도 다이어그램이 올바르게 렌더링될 것입니다.
 
 ### 배포 프로세스 자동화 결과
 
