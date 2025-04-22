@@ -8,15 +8,19 @@
 | `/api/llm/fortune`   | POST   | 사용자의 트랙과 날짜를 기반으로 맞춤형 개발자 운세 생성 요청 |
 | `/api/projects/{projectId}/comments/{count}`       | POST   | 프로젝트 요약, 태그, 이미지 기반으로 댓글 여러 개 비동기 생성 요청         |
 | `/api/images/data`       | POST   | 이미지 + 설명 기반 AI 분석 요청 (비동기 뱃지 이미지 생성)     |
+| `/api/images/data`       | PUT   | 이미지 + 설명 기반 AI 분석 요청 (이미지 수정버튼 → 재요청)     |
 
 > 위의 **비동기 처리**는, AI 서버가 결과 생성 후 별도 콜백 API 호출로 결과를 전달합니다.
 
-### AI → BE API
+### AI → BE API 
+
 | 엔드포인트                  | 메서드 | 기능 설명                                                         |
 |------------------------------|--------|--------------------------------------------------------------------|
 | `/api/projects/{projectId}/ai-comments`       | POST   | 생성된 댓글 결과를 전달 (여러 개의 댓글 등록, 배열 형태)            |
 | `/api/teams/{teamId}/images/badge`       | POST   | 생성된 뱃지 이미지 S3 URL을 전달                     |
-| `/api/v1/projects/github-urls`    | POST   | GitHub URL 목록 조회 (AI가 전달한 정보 기반 프론트 조회용)                   |
+| `/api/v1/projects/github-urls`    | GET   | GitHub URL 목록 조회 (AI가 전달한 정보 기반 프론트 조회용)                   |
+
+[BE API](https://docs.google.com/spreadsheets/d/1qNipjPk-KIijezN7nLtT1a6lQQy5DS0XM7w0wLd3mrw/edit?gid=1878554884#gid=1878554884)
 
 ### AI → FE API
 | 엔드포인트                  | 메서드 | 기능 설명                                                         |
@@ -83,23 +87,14 @@ date | String | YYYY-MM-DD 형식의 운세 날짜 (한국 시간 기준) (필�
   "commentType": "compliment",
   "projectSummary": {
     "title": "프로젝트 제목",
-    "introduction": "한줄 소개",
+    "introduction": "한 줄 소개",
     "detailedDescription": "프로젝트 상세 설명",
-    "imageFiles": [
-      {
-        "projectImageUrl": "https://image1.jpg",
-        "sequence": 1
-      },
-      {
-        "projectImageUrl": "https://image2.jpg",
-        "sequence": 2
-      }
-    ]
-  },
-  "deploymentUrl": "https://deploy.site",
-  "githubUrl": "https://github.com/example",
-  "tags": ["tag1", "tag2"],
-  "teamId": 8
+    "projectImageUrl": "{projectImageUrl}",
+    "deploymentUrl": "{deploymentUrl}",
+    "githubUrl": "{githubUrl}",
+    "tags": ["tag1", "tag2", "tag3"],
+    "teamId": 8
+  }
 }
 
 ```
@@ -114,11 +109,12 @@ projectSummary | Object | 프로젝트 요약 정보 (필수)
 ├─ title | String | 프로젝트 제목
 ├─ introduction | String | 한 줄 소개
 ├─ detailedDescription | String | 상세 설명
-├─ imageFiles | Array[Object] | 프로젝트 이미지와 순서 정보
-deploymentUrl | String (URL) | 배포 링크
-githubUrl | String (URL) | GitHub 저장소 링크
-tags | Array[String] | 태그 목록
-teamId | Number | 팀 ID
+├─ projectImageUrl | String (URL) | 대표 이미지의 S3 URL
+├─ deploymentUrl | String (URL) | 배포 링크
+├─ githubUrl | String (URL) | GitHub 저장소 링크
+├─ tags | Array[String] | 태그 목록 (예: ["AI", "React"])
+└─ teamId | Number | 팀 고유 ID (예: 8)
+
 
 ---
 
@@ -139,32 +135,47 @@ teamId | Number | 팀 ID
 
 | 상태 코드               | 메시지 내용 |
 |------------------------|-------------|
-| 400 Bad Request        | `{"message": "invalid_request", "missingFields": ["commentType", "postId"]}` |
-| 422 Unprocessable Entity | `{"message": "invalid_comment_type", "acceptedValues": ["칭찬", "응원", "피드백"]}` |
-| 500 Internal Server Error | `{"message": "internal_server_error"}` |
+| 400 Bad Request        | `{"message": "invalid_request"}` |
+| 422 Unprocessable Entity | `{"message": "invalidCommentType"}` |
+| 500 Internal Server Error | `{"message": "internalServerError"}` |
 
 </details>
 
 
 <details>
-<summary>📌 (3) 이미지 추론 요청 <code>/api/images/data</code></summary>
+<summary>📌 (3) 뱃지 이미지 생성 <code>/api/images/data</code></summary>
 
 ### 📥 입력 스키마
 
 ```json
 {
-  "teamId": 8,
-  "projectRepresentativeImageUrl": "https://image.jpg",
-  "projectDetailedDescription": "프로젝트 상세 설명"
+  "commentType": "compliment",
+  "projectSummary": {
+    "title": "프로젝트 제목",
+    "introduction": "한 줄 소개",
+    "detailedDescription": "프로젝트 상세 설명",
+    "projectImageUrl": "{projectImageUrl}",
+    "deploymentUrl": "{deploymentUrl}",
+    "githubUrl": "{githubUrl}",
+    "tags": ["tag1", "tag2", "tag3"],
+    "teamId": 8
+  }
 }
 
 ```
 
 필드명 | 타입 | 설명
 -- | -- | --
-teamId | Number | 팀 ID (예: 8)
-projectRepresentativeImageUrl | String | 대표 이미지 S3 URL
-projectDetailedDescription | String | 프로젝트 설명 텍스트
+commentType | String | "compliment", "encouragement", "feedback" 중 하나 (필수)
+projectSummary | Object | 프로젝트 요약 정보 (필수)
+├─ title | String | 프로젝트 제목
+├─ introduction | String | 한 줄 소개
+├─ detailedDescription | String | 상세 설명
+├─ projectImageUrl | String (URL) | 대표 이미지의 S3 URL
+├─ deploymentUrl | String (URL) | 배포 링크
+├─ githubUrl | String (URL) | GitHub 저장소 링크
+├─ tags | Array[String] | 태그 목록 (예: ["AI", "React"])
+└─ teamId | Number | 팀 고유 ID (예: 8)
 
 ---
 
@@ -189,9 +200,66 @@ projectDetailedDescription | String | 프로젝트 설명 텍스트
 
 </details>
 
+<details>
+<summary>📌 (4) 뱃지 이미지 생성(수정 버튼을 눌렀을 경우) <code>/api/images/data</code></summary>
+
+### 📥 입력 스키마
+
+```json
+{
+  "commentType": "compliment",
+  "projectSummary": {
+    "title": "프로젝트 제목",
+    "introduction": "한 줄 소개",
+    "detailedDescription": "프로젝트 상세 설명",
+    "projectImageUrl": "{projectImageUrl}",
+    "deploymentUrl": "{deploymentUrl}",
+    "githubUrl": "{githubUrl}",
+    "tags": ["tag1", "tag2", "tag3"],
+    "teamId": 8
+  }
+}
+
+```
+
+필드명 | 타입 | 설명
+-- | -- | --
+commentType | String | "compliment", "encouragement", "feedback" 중 하나 (필수)
+projectSummary | Object | 프로젝트 요약 정보 (필수)
+├─ title | String | 프로젝트 제목
+├─ introduction | String | 한 줄 소개
+├─ detailedDescription | String | 상세 설명
+├─ projectImageUrl | String (URL) | 대표 이미지의 S3 URL
+├─ deploymentUrl | String (URL) | 배포 링크
+├─ githubUrl | String (URL) | GitHub 저장소 링크
+├─ tags | Array[String] | 태그 목록 (예: ["AI", "React"])
+└─ teamId | Number | 팀 고유 ID (예: 8)
+
+---
+
+### 📤 출력 예시
+
+```json
+{
+  "message": "request_received",
+  "status": "pending"
+}
+```
+
+---
+
+### ⚠️ 에러 응답
+
+| 상태 코드               | 메시지 내용 |
+|------------------------|-------------|
+| 400 Bad Request        | `{"message": "invalid_request", "missingFields": ["image", "description"]}` |
+| 422 Unprocessable Entity | `{"message": "invalid_format", "termNumber": 1, "group": 2}` |
+| 500 Internal Server Error | `{"message": "internal_server_error"}` |
+
+</details>
 
 <details>
-<summary>📌 (4) AI 댓글 작성 결과 저장 <code>/api/projects/{projectId}/ai-comments</code></summary>
+<summary>📌 (5) AI 댓글 작성 결과 저장 <code>/api/projects/{projectId}/ai-comments</code></summary>
 
 ### 📥 입력 스키마
 
@@ -249,7 +317,7 @@ commentsData | Array | 생성된 댓글 리스트
 
 
 <details>
-<summary>📌 (5) 팀 뱃지 이미지 추가 <code>/api/teams/{teamId}/images/badge</code></summary>
+<summary>📌 (6) 팀 뱃지 이미지 추가 <code>/api/teams/{teamId}/images/badge</code></summary>
 
 ### 📥 입력 스키마
 
@@ -290,7 +358,7 @@ badgeImageUrl | String | S3에 저장된 이미지 URL (필수)
 </details>
 
 <details>
-<summary>📌 (6) 프로젝트 깃허브 리스트 조회 <code>/api/v1/projects/github-urls</code></summary>
+<summary>📌 (7) 프로젝트 깃허브 리스트 조회 <code>/api/v1/projects/github-urls</code></summary>
 
 ### 📥 입력 스키마
 
@@ -323,7 +391,7 @@ badgeImageUrl | String | S3에 저장된 이미지 URL (필수)
 </details>
 
 <details>
-<summary>📌 (7) 팀별 챗봇 질의 <code>/api/chat/team/{teamId}</code></summary>
+<summary>📌 (8) 팀별 챗봇 질의 <code>/api/chat/team/{teamId}</code></summary>
 
 ### 📥 입력 스키마
 
@@ -365,6 +433,8 @@ teamId | Path | 질문 대상 팀 ID (예: 3 → /team/3)
 
 </details>
 
+
+
 ---
 
 ## 3. 해당 API가 서비스 전체 구조에서 차지하는 역할과 연동 관계에 대한 설명
@@ -381,7 +451,7 @@ Client ──────▶ Backend
                └── 사용자 입력 수신
                    ├─ /api/llm/fortune                 → 운세 요청 (LLM)
                    ├─ /api/reviews                     → 댓글 요청 (LLM)
-                   └─ /images/data                     → 이미지 분석 요청 (AI + 이미지 합성)
+                   └─ /api/images/data                     → 뱃지 이미지 생성 요청
 
                └── 비동기 처리 큐 등록 (task queue)
                └── 응답 {"status": "pending", "requestId": "xyz123"}
@@ -460,15 +530,12 @@ curl -X POST http://your-server/api/projects/12/comments/3 \
           "title": "AI 프로젝트 툴킷",
           "introduction": "한줄 소개",
           "detailedDescription": "프로젝트 상세 설명",
-          "imageFiles": [
-            { "projectImageUrl": "https://s3.bucket.com/img1.png", "sequence": 1 },
-            { "projectImageUrl": "https://s3.bucket.com/img2.png", "sequence": 2 }
-          ]
-        },
-        "deploymentUrl": "https://deploy.me",
-        "githubUrl": "https://github.com/team/project",
-        "tags": ["AI", "툴킷", "추천시스템"],
-        "teamId": 8
+          "projectImageUrl": "https://s3.bucket.com/img1.png", "sequence": 1
+          "deploymentUrl": "https://deploy.me",
+          "githubUrl": "https://github.com/team/project",
+          "tags": ["AI", "툴킷", "추천시스템"],
+          "teamId": 8
+        }
       }'
 
 ```
@@ -489,15 +556,23 @@ curl -X POST http://your-server/api/projects/12/comments/3 \
 
 
 <details>
-<summary>✅ 예시 3: 이미지 추론 요청 <code>/api/images/data</code></summary>
+<summary>✅ 예시 3: 뱃지 이미지 생성 <code>/api/images/data</code></summary>
 
 ```bash
 curl -X POST http://your-server/api/image/data \
   -H "Content-Type: application/json" \
   -d '{
-        "teamId": 8,
-        "projectRepresentativeImageUrl": "https://s3.bucket.com/image.jpg",
-        "projectDetailedDescription": "AI 기반 이미지 분석 프로젝트"
+        "commentType": "compliment",
+        "projectSummary": {
+          "title": "AI 프로젝트 툴킷",
+          "introduction": "한줄 소개",
+          "detailedDescription": "프로젝트 상세 설명",
+          "projectImageUrl": "https://s3.bucket.com/img1.png", "sequence": 1
+          "deploymentUrl": "https://deploy.me",
+          "githubUrl": "https://github.com/team/project",
+          "tags": ["AI", "툴킷", "추천시스템"],
+          "teamId": 8
+        }
       }'
 
 ```
@@ -506,7 +581,7 @@ curl -X POST http://your-server/api/image/data \
 
 ```json
 {
-  "message": "request_received",
+  "message": "requestReceived",
   "status": "pending"
 }
 ```
@@ -514,7 +589,40 @@ curl -X POST http://your-server/api/image/data \
 </details>
 
 <details>
-<summary>✅ 예시 4: 댓글 결과 저장 <code>/api/projects/{projectId}/ai-comments</code></summary>
+<summary>✅ 예시 4: 뱃지 이미지 생성(수정 버튼을 눌렀을 경우) <code>/api/images/data</code></summary>
+
+```bash
+curl -X POST http://your-server/api/image/data \
+  -H "Content-Type: application/json" \
+  -d '{
+        "commentType": "compliment",
+        "projectSummary": {
+          "title": "AI 프로젝트 툴킷",
+          "introduction": "한줄 소개",
+          "detailedDescription": "프로젝트 상세 설명",
+          "projectImageUrl": "https://s3.bucket.com/img1.png", "sequence": 1
+          "deploymentUrl": "https://deploy.me",
+          "githubUrl": "https://github.com/team/project",
+          "tags": ["AI", "툴킷", "추천시스템"],
+          "teamId": 8
+        }
+      }'
+
+```
+
+✅ 응답:
+
+```json
+{
+  "message": "requestReceived",
+  "status": "pending"
+}
+```
+
+</details>
+
+<details>
+<summary>✅ 예시 5: 댓글 결과 저장 <code>/api/projects/{projectId}/ai-comments</code></summary>
 
 ```bash
 curl -X POST http://your-server/api/projects/12/ai-comments \
@@ -552,7 +660,7 @@ curl -X POST http://your-server/api/projects/12/ai-comments \
 </details>
 
 <details>
-<summary> ✅ 예시 5: 뱃지 이미지 저장 <code>/api/teams/{teamId}/images/badge</code></summary>
+<summary> ✅ 예시 6: 뱃지 이미지 저장 <code>/api/teams/{teamId}/images/badge</code></summary>
 
 ```bash
 curl -X POST http://your-server/api/teams/8/images/badge \
@@ -579,7 +687,7 @@ curl -X POST http://your-server/api/teams/8/images/badge \
 </details>
 
 <details>
-<summary> ✅ 예시 6: 주간 깃허브 요약 저장 <code>/github/weekly</code></summary>
+<summary> ✅ 예시 7: 주간 깃허브 요약 저장 <code>/github/weekly</code></summary>
 
 ```bash
 curl -X POST http://your-server/github/weekly \
@@ -623,7 +731,7 @@ curl -X POST http://your-server/github/weekly \
 </details>
 
 <details>
-<summary> ✅ 예시 7: 팀별 챗봇 질의 <code>/api/chat/team/{teamId}</code></summary>
+<summary> ✅ 예시 8: 팀별 챗봇 질의 <code>/api/chat/team/{teamId}</code></summary>
 
 ```bash
 curl -X POST http://your-server/api/chat/team/3 \
