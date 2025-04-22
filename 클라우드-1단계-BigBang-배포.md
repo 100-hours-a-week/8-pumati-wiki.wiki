@@ -64,24 +64,24 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 
 ```mermaid
 flowchart TD
-  DEV[개발자 로컬 PC]
-  BUILD[앱 빌드 및 압축 파일 생성]
-  SCP1[SCP → EC2-1 (프론트)]
-  SCP2[SCP → EC2-2 (백엔드)]
-  SCP3[SCP → GCP (AI 서버)]
-  UNZIP1[EC2-1 압축 해제 및 실행]
-  UNZIP2[EC2-2 압축 해제 및 실행]
-  UNZIP3[GCP 압축 해제 및 실행]
-  S3[S3로 DB 백업 저장]
+  dev["Dev PC"]
+  build["Build & Compress"]
+  scp1["SCP to EC2-1 (Frontend)"]
+  scp2["SCP to EC2-2 (Backend)"]
+  scp3["SCP to GCP (AI Server)"]
+  unzip1["Unzip & Run on EC2-1"]
+  unzip2["Unzip & Run on EC2-2"]
+  unzip3["Unzip & Run on GCP"]
+  backup["Backup DB to S3"]
 
-  DEV --> BUILD
-  BUILD --> SCP1
-  BUILD --> SCP2
-  BUILD --> SCP3
-  SCP1 --> UNZIP1
-  SCP2 --> UNZIP2
-  SCP3 --> UNZIP3
-  UNZIP2 --> S3
+  dev --> build
+  build --> scp1
+  build --> scp2
+  build --> scp3
+  scp1 --> unzip1
+  scp2 --> unzip2
+  scp3 --> unzip3
+  unzip2 --> backup
 
 ```
 
