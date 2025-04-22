@@ -124,9 +124,12 @@ deploy |
 <br />
 
 ## API
-1. [API 인증 흐름](API 인증 흐름 링크)
-2. [API 응답 규격](응답 규격 링크)
-3. [에러 메세지 목록](에러 목록 링크)
+1. ~~[API 인증 흐름](API 인증 흐름 링크)~~
+2. ~~[API 응답 규격](응답 규격 링크)~~
+3. ~~[에러 메세지 목록](에러 목록 링크)~~
+
+1. API[문서 링크](https://docs.google.com/spreadsheets/d/1qNipjPk-KIijezN7nLtT1a6lQQy5DS0XM7w0wLd3mrw/edit?gid=1878554884#gid=1878554884)
+2. REST API Best Practice[문서 링크](https://www.notion.so/juintination/REST-API-Best-Practice-1db86f3c096e802eaf4ee2ee0dfae21c)
 
 <br />
 
