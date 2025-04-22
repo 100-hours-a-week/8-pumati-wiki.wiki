@@ -1,40 +1,40 @@
 # CD 파이프라인 구축 설계 목차
 
-- [1. 개요](#✅-1-개요)
-- [2. CD 파이프라인 도입 배경](#✅-2-cd-파이프라인-도입-배경)
-  - [CD와 CI의 차이점](#🔹-cd와-ci의-차이점)
-  - [CD 도입 이유](#🔹-cd-도입-이유)
-  - [CloudWatch 도입 배경](#🔹-cloudwatch-도입-배경)
-  - [무중단 배포 도입 배경 및 기술](#🔹-무중단-배포-도입-배경-및-기술)
-- [3. 배포 전략 및 환경 설계](#✅-3-배포-전략-및-환경-설계)
-  - [환경 분리 전략](#🔹-환경-분리-전략)
-  - [Jenkins Pipeline 기반 CD](#🔹-jenkins-pipeline-기반-cd)
-  - [무중단 배포 전략](#🔹-무중단-배포-전략)
-- [4. CD 파이프라인 단계별 구성](#✅-4-cd-파이프라인-단계별-구성)
-  - [CI와 CD 연계 구조](#🔹-ci와-cd-연계-구조)
-  - [환경별 배포 프로세스](#🔹-환경별-배포-프로세스)
-  - [자동 롤백 메커니즘](#🔹-자동-롤백-메커니즘)
-- [5. 모니터링 및 알림 시스템](#✅-5-모니터링-및-알림-시스템)
-  - [파이프라인 상태 모니터링](#🔹-파이프라인-상태-모니터링)
-  - [애플리케이션 상태 모니터링](#🔹-애플리케이션-상태-모니터링)
-  - [장애 감지 및 알림 설정](#🔹-장애-감지-및-알림-설정)
-- [6. 배포 구현 상세](#✅-6-배포-구현-상세)
-  - [Deployment Scripts 구성](#🔹-deployment-scripts-구성)
-  - [환경 설정 관리](#🔹-환경-설정-관리)
-  - [데이터베이스 마이그레이션 전략](#🔹-데이터베이스-마이그레이션-전략)
-- [7. 보안 고려사항](#✅-7-보안-고려사항)
-  - [인증 정보 관리](#🔹-인증-정보-관리)
-  - [환경별 접근 제어](#🔹-환경별-접근-제어)
-- [8. 제출 항목 정리](#✅-8-제출-항목-정리)
-  - [CD 파이프라인 다이어그램](#📌-cd-파이프라인-다이어그램)
-  - [배포 프로세스 자동화 결과](#📌-배포-프로세스-자동화-결과)
-  - [변경 사항 요약](#📌-변경-사항-요약)
+- [1. 개요](#1-개요)
+- [2. CD 파이프라인 도입 배경](#2-cd-파이프라인-도입-배경)
+  - [CD와 CI의 차이점](#cd와-ci의-차이점)
+  - [CD 도입 이유](#cd-도입-이유)
+  - [CloudWatch 도입 배경](#cloudwatch-도입-배경)
+  - [무중단 배포 도입 배경 및 기술](#무중단-배포-도입-배경-및-기술)
+- [3. 배포 전략 및 환경 설계](#3-배포-전략-및-환경-설계)
+  - [환경 분리 전략](#환경-분리-전략)
+  - [Jenkins Pipeline 기반 CD](#jenkins-pipeline-기반-cd)
+  - [무중단 배포 전략](#무중단-배포-전략)
+- [4. CD 파이프라인 단계별 구성](#4-cd-파이프라인-단계별-구성)
+  - [CI와 CD 연계 구조](#ci와-cd-연계-구조)
+  - [환경별 배포 프로세스](#환경별-배포-프로세스)
+  - [수동 롤백 메커니즘](#수동-롤백-메커니즘)
+- [5. 모니터링 및 알림 시스템](#5-모니터링-및-알림-시스템)
+  - [파이프라인 상태 모니터링](#파이프라인-상태-모니터링)
+  - [애플리케이션 상태 모니터링](#애플리케이션-상태-모니터링)
+  - [장애 감지 및 알림 설정](#장애-감지-및-알림-설정)
+- [6. 배포 구현 상세](#6-배포-구현-상세)
+  - [Deployment Scripts 구성](#deployment-scripts-구성)
+  - [환경 설정 관리](#환경-설정-관리)
+  - [데이터베이스 마이그레이션 전략](#데이터베이스-마이그레이션-전략)
+- [7. 보안 고려사항](#7-보안-고려사항)
+  - [인증 정보 관리](#인증-정보-관리)
+  - [환경별 접근 제어](#환경별-접근-제어)
+- [8. 제출 항목 정리](#8-제출-항목-정리)
+  - [CD 파이프라인 다이어그램](#cd-파이프라인-다이어그램)
+  - [배포 프로세스 자동화 결과](#배포-프로세스-자동화-결과)
+  - [변경 사항 요약](#변경-사항-요약)
 
 # 3단계: CD(지속적 배포) 파이프라인 구축 설계
 
 ---
 
-## ✅ 1. 개요
+## 1. 개요
 
 3단계에서는 2단계의 CI(지속적 통합) 파이프라인을 확장하여 **CD(지속적 배포)** 체계를 구축합니다.  
 이를 통해 검증된 코드가 자동으로 개발 환경 및 프로덕션 환경으로 단계적으로 배포되는 완전 자동화된 파이프라인을 완성합니다.  
@@ -42,9 +42,9 @@
 
 ---
 
-## ✅ 2. CD 파이프라인 도입 배경
+## 2. CD 파이프라인 도입 배경
 
-### 🔹 CD와 CI의 차이점
+### CD와 CI의 차이점
 
 | 항목 | CI (지속적 통합) | CD (지속적 배포) |
 |------|-----------------|-----------------|
@@ -52,7 +52,7 @@
 | **종료 시점** | 빌드 산출물 생성까지 | 프로덕션 환경 배포 완료까지 |
 | **주요 작업** | 소스 코드 컴파일, 테스트, 정적 분석 | 환경별 배포, 무중단 배포, 롤백 |
 
-### 🔹 CD 도입 이유
+### CD 도입 이유
 
 | 문제점 (2단계까지) | CD 도입 기대 효과 |
 |-------------------|------------------|
@@ -62,7 +62,7 @@
 | 롤백 프로세스 복잡 | 신속한 자동 롤백 가능 |
 | 배포 과정 추적성 부족 | Jenkins Pipeline을 통한 배포 이력 관리 및 감사 가능 |
 
-### 🔹 CloudWatch 도입 배경
+### CloudWatch 도입 배경
 
 효과적인 CD 파이프라인 관리를 위해 AWS CloudWatch를 모니터링 시스템으로 도입했습니다:
 
@@ -80,7 +80,7 @@ CloudWatch 모니터링 시스템 구성:
 3. **CloudWatch Logs**: 애플리케이션 로그 실시간 수집 및 분석
 4. **CloudWatch Events**: 배포 이벤트 기반 워크플로우 트리거
 
-### 🔹 무중단 배포 도입 배경 및 기술
+### 무중단 배포 도입 배경 및 기술
 
 서비스 중단 없는 배포가 필요한 이유와 선택한 기술적 접근법:
 
@@ -147,9 +147,9 @@ CloudWatch 모니터링 시스템 구성:
 
 ---
 
-## ✅ 3. 배포 전략 및 환경 설계
+## 3. 배포 전략 및 환경 설계
 
-### 🔹 환경 분리 전략
+### 환경 분리 전략
 
 두 가지 독립적인 환경으로 구성하여 격리:
 
@@ -163,7 +163,7 @@ CloudWatch 모니터링 시스템 구성:
   - 특징: 승인 기반 배포, 무중단 배포 필수
   - 브랜치: main 브랜치
 
-### 🔹 Jenkins Pipeline 기반 CD
+### Jenkins Pipeline 기반 CD
 
 Jenkins를 확장하여 CI와 CD를 통합 관리하는 이유:
 
@@ -172,7 +172,7 @@ Jenkins를 확장하여 CI와 CD를 통합 관리하는 이유:
 - **이력 추적 용이**: 모든 단계가 하나의 파이프라인에서 추적 가능
 - **유연한 스크립트 확장**: Groovy 기반 Pipeline 스크립트로 다양한 배포 시나리오 구현 가능
 
-### 🔹 무중단 배포 전략
+### 무중단 배포 전략
 
 EC2 환경에서의 무중단 배포 구현:
 
@@ -183,9 +183,9 @@ EC2 환경에서의 무중단 배포 구현:
 
 ---
 
-## ✅ 4. CD 파이프라인 단계별 구성
+## 4. CD 파이프라인 단계별 구성
 
-### 🔹 CI와 CD 연계 구조
+### CI와 CD 연계 구조
 
 2단계 CI 파이프라인과 3단계 CD 파이프라인 연계:
 
@@ -203,7 +203,7 @@ EC2 환경에서의 무중단 배포 구현:
    - 환경별 순차적 배포
    - 배포 후 검증 및 모니터링
 
-### 🔹 환경별 배포 프로세스
+### 환경별 배포 프로세스
 
 | 단계 | 대상 환경 | 승인 방식 | 진행 조건 |
 |------|----------|-----------|----------|
@@ -281,7 +281,7 @@ EC2 환경에서의 무중단 배포 구현:
      }
    }
    ```
-### 🔹 수동 롤백 메커니즘
+### 수동 롤백 메커니즘
 
 배포 실패 시 수동 롤백 전략:
 
@@ -357,9 +357,9 @@ pipeline {
 - 추후 잉여 인스턴스 삭제 필요
 ---
 
-## ✅ 5. 모니터링 및 알림 시스템
+## 5. 모니터링 및 알림 시스템
 
-### 🔹 파이프라인 상태 모니터링
+### 파이프라인 상태 모니터링
 
 Jenkins 빌드 모니터링:
 
@@ -367,7 +367,7 @@ Jenkins 빌드 모니터링:
 - **Jenkins Build Monitor Plugin**: 파이프라인 상태 표시
 - **Jenkins Metrics Plugin**: 파이프라인 성능 지표 수집
 
-### 🔹 애플리케이션 상태 모니터링
+### 애플리케이션 상태 모니터링
 
 EC2 인스턴스 및 애플리케이션 모니터링:
 
@@ -375,7 +375,7 @@ EC2 인스턴스 및 애플리케이션 모니터링:
 - **Spring Boot Actuator**: 애플리케이션 건강 상태 및 지표 제공
 - **로그 집계**: CloudWatch Logs를 활용한 통합 로그 모니터링
 
-### 🔹 장애 감지 및 알림 설정
+### 장애 감지 및 알림 설정
 
 | 감시 항목 | 임계치 | 알림 경로 | 우선순위 |
 |----------|--------|-----------|---------|
@@ -415,9 +415,9 @@ Discord 알림 예시:
 
 ---
 
-## ✅ 6. 배포 구현 상세
+## 6. 배포 구현 상세
 
-### 🔹 Deployment Scripts 구성
+### Deployment Scripts 구성
 
 각 애플리케이션 유형별 배포 스크립트:
 
@@ -518,7 +518,7 @@ Discord 알림 예시:
    exit 1
    ```
 
-### 🔹 환경 설정 관리
+### 환경 설정 관리
 
 환경별 설정 파일 관리 방법:
 
@@ -542,7 +542,7 @@ Discord 알림 예시:
      }
      ```
 
-### 🔹 데이터베이스 마이그레이션 전략
+### 데이터베이스 마이그레이션 전략
 
 데이터베이스 스키마 변경 처리:
 
@@ -576,9 +576,9 @@ Discord 알림 예시:
 
 ---
 
-## ✅ 7. 보안 고려사항
+## 7. 보안 고려사항
 
-### 🔹 인증 정보 관리
+### 인증 정보 관리
 
 배포 과정에서의 보안 강화:
 
@@ -590,7 +590,7 @@ Discord 알림 예시:
    - 개발/프로덕션 환경별 별도 자격증명 사용
    - 최소 권한 원칙 적용 (각 환경에 필요한 최소 권한만 부여)
 
-### 🔹 환경별 접근 제어
+### 환경별 접근 제어
 
 보안 수준에 따른 환경 접근 관리:
 
@@ -604,27 +604,26 @@ Discord 알림 예시:
 
 ---
 
-## ✅ 8. 제출 항목 정리
+## 8. 제출 항목 정리
 
-### 📌 CD 파이프라인 다이어그램
+### CD 파이프라인 다이어그램
 
 ```mermaid
 flowchart TD
     %% CI 파이프라인 섹션
     subgraph CI["CI 파이프라인"]
-        direction TB
-        git[("Git 저장소")] --> |코드 변경 감지| build["빌드 (Maven/Gradle)"]
+        git["Git 저장소"] --> build["빌드 (Maven/Gradle)"]
         build --> test["테스트 (단위/통합)"]
         test --> analysis["정적 분석 (SonarQube)"]
         analysis --> artifact["아티팩트 생성 (.jar/.zip)"]
     end
 
-    %% S3 저장소
-    artifact --> s3[(("S3 저장소\n아티팩트 보관")])--> trigger["CD 파이프라인 트리거"]
+    %% S3 저장소 - 문제가 있던 부분 수정
+    artifact --> s3["S3 저장소<br/>아티팩트 보관"]
+    s3 --> trigger["CD 파이프라인 트리거"]
 
     %% CD 파이프라인 섹션
     subgraph CD["CD 파이프라인"]
-        direction TB
         trigger --> download["아티팩트 다운로드"]
         download --> config["환경별 설정 주입"]
         config --> validate["배포 전 검증"]
@@ -632,40 +631,35 @@ flowchart TD
 
     %% 개발 환경 배포
     subgraph DevEnv["개발 환경 (dev 브랜치)"]
-        direction TB
         validate --> dev_deploy["Dev 서버 배포"]
         dev_deploy --> dev_health["헬스 체크"]
-        dev_health -->|실패| dev_rollback["개발 환경 롤백"]
-        dev_health -->|성공| prod_approval["프로덕션 배포 승인 요청"]
+        dev_health -- "실패" --> dev_rollback["개발 환경 롤백"]
+        dev_health -- "성공" --> prod_approval["프로덕션 배포 승인 요청"]
     end
 
     %% 프로덕션 환경 배포 (블루/그린)
     subgraph ProdEnv["프로덕션 환경 (main 브랜치)"]
-        direction TB
-        prod_approval -->|수동 승인| determine["Blue/Green 환경 결정"]
-        
+        prod_approval -- "수동 승인" --> determine["Blue/Green 환경 결정"]
         determine --> deploy_new["새 환경 배포"]
         deploy_new --> health_check["헬스 체크"]
-        health_check -->|성공| switch["로드밸런서 트래픽 전환"]
-        switch --> monitor["배포 후 모니터링 (5분)"]
-        
-        monitor -->|성공| success["배포 완료"]
-        monitor -->|문제 감지| rollback["수동 롤백\n(로드밸런서 원복)"]
-        health_check -->|실패| rollback
+        health_check -- "성공" --> switch["로드밸런서 트래픽 전환"]
+        switch --> monitor["배포 후 모니터링"]
+        monitor -- "성공" --> success["배포 완료"]
+        monitor -- "문제 감지" --> rollback["수동 롤백<br/>(로드밸런서 원복)"]
+        health_check -- "실패" --> rollback
     end
 
     %% 모니터링 시스템
     subgraph Monitoring["모니터링 및 알림"]
-        direction TB
-        cloudwatch["CloudWatch\n- EC2 메트릭\n- 로그 수집\n- 알람 설정"]
-        alerts["알림 시스템\n- Discord\n- SMS (중요 알림)"]
+        cloudwatch["CloudWatch<br/>- EC2 메트릭<br/>- 로그 수집<br/>- 알람 설정"]
+        alerts["알림 시스템<br/>- Discord<br/>- SMS (중요 알림)"]
     end
 
     %% 데이터베이스 처리
     subgraph Database["데이터베이스 처리"]
-        direction TB
-        backup["DB 백업 생성"] --> migrate["Flyway 마이그레이션"] --> verify["마이그레이션 검증"]
-        verify -->|실패| restore["백업에서 복원"]
+        backup["DB 백업 생성"] --> migrate["Flyway 마이그레이션"] 
+        migrate --> verify["마이그레이션 검증"]
+        verify -- "실패" --> restore["백업에서 복원"]
     end
 
     %% 연결선
@@ -675,39 +669,38 @@ flowchart TD
     ProdEnv --> Monitoring
     Monitoring --> alerts
     
-    %% 스타일 정의
-    classDef blue fill:#b3d1ff,stroke:#6666ff,stroke-width:2px;
-    classDef green fill:#b3ffb3,stroke:#4ca64c,stroke-width:2px;
-    classDef red fill:#ffcccc,stroke:#ff6666,stroke-width:2px;
-    classDef yellow fill:#ffffb3,stroke:#d6d600,stroke-width:2px;
-    classDef purple fill:#e6ccff,stroke:#cc66ff,stroke-width:2px;
-    classDef gray fill:#f2f2f2,stroke:#a6a6a6,stroke-width:2px;
+    %% 스타일 정의 - 깃허브와 호환되는 간단한 형식으로 변경
+    classDef blue fill:#b3d1ff,stroke:#6666ff
+    classDef green fill:#b3ffb3,stroke:#4ca64c
+    classDef red fill:#ffcccc,stroke:#ff6666
+    classDef yellow fill:#ffffb3,stroke:#d6d600
+    classDef purple fill:#e6ccff,stroke:#cc66ff
+    classDef gray fill:#f2f2f2,stroke:#a6a6a6
     
     %% 스타일 적용
-    class CI blue;
-    class CD green;
-    class DevEnv yellow;
-    class ProdEnv purple;
-    class Monitoring gray;
-    class Database gray;
-    class rollback,dev_rollback red;
-    class success green;
+    class CI blue
+    class CD green
+    class DevEnv yellow
+    class ProdEnv purple
+    class Monitoring gray
+    class Database gray
+    class rollback,dev_rollback red
+    class success green
 ```
 
 **참고**: 다이어그램이 보이지 않는 경우, 아래 설명을 참고하세요.
 
-해당 다이어그램은 다음과 같이 CD 파이프라인의 전체 흐름을 세부적으로 보여줍니다:
+해당 다이어그램은 다음과 같은 변경사항을 포함합니다:
 
-1. **CI 파이프라인**: Git 저장소부터 테스트, 빌드, 아티팩트 생성까지
-2. **CD 파이프라인**: 아티팩트 다운로드, 환경 설정 주입 등 기본 준비 단계
-3. **개발 환경 배포**: 자동 배포 및 헬스 체크 과정
-4. **프로덕션 환경 배포**: 수동 승인, 블루/그린 배포 전략, 로드밸런서 전환
-5. **모니터링 시스템**: CloudWatch 기반 모니터링 및 알림 체계
-6. **데이터베이스 처리**: 백업, 마이그레이션, 검증 및 복원 메커니즘
+1. `[((...))]` 형태의 복잡한 노드 스타일을 제거하고 일반 노드 `["..."]`로 변경
+2. 화살표 표현을 `-->|텍스트|` 대신 `-- "텍스트" -->` 형식으로 변경
+3. 줄바꿈을 `\n` 대신 HTML 태그 `<br/>`로 변경
+4. `stroke-width` 속성 제거로 스타일 간소화
+5. `direction TB` 지시자 제거 (기본값 사용)
 
-각 단계는 색상으로 구분되며, 실패 시 롤백 경로가 명확히 표시되어 있습니다. 기존 다이어그램보다 훨씬 더 상세하고 전체 프로세스의 이해를 돕는 형태로 구성했습니다.
+이제 GitHub에서도 다이어그램이 올바르게 렌더링될 것입니다.
 
-### 📌 배포 프로세스 자동화 결과
+### 배포 프로세스 자동화 결과
 
 | 항목 | 이전 (2단계) | 이후 (CD 적용) |
 |------|--------------|---------------|
@@ -718,7 +711,7 @@ flowchart TD
 | 배포 추적성 | 부분적 기록 | Jenkins 이력 기반 완전 추적 |
 | 운영 부담 | 높음 (수동 배포) | 낮음 (자동화 및 알림) |
 
-### 📌 변경 사항 요약
+### 변경 사항 요약
 
 - **CI → CD 파이프라인 확장**: Jenkins Pipeline을 통한 빌드부터 배포까지 자동화
 - **이원화된 환경 구성**: 개발(dev)과 프로덕션(main) 환경으로 단순화하여 관리 효율성 증대
