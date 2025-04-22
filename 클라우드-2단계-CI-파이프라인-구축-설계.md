@@ -1011,6 +1011,7 @@ LOG_LEVEL=INFO
 ## ✅ 6. 제출 항목 정리
 ### AWS 인프라 아키텍처 구성도
 <img width="1064" alt="스크린샷 2025-04-22 오후 3 09 20" src="https://github.com/user-attachments/assets/586c2ca5-2caf-4419-909a-582a8382812d" />
+
 ### 📌 CI 파이프라인 다이어그램
 
 ```mermaid
