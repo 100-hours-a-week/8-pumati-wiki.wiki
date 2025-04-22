@@ -868,9 +868,9 @@ graph TD
     FE_DISCORD_FAIL & BE_DISCORD_FAIL & AI_DISCORD_FAIL --> CLEANUP
 
     %% 스타일 정의
-    classDef success fill:#d0f0c0,stroke:#008000,stroke-width:2px; %% 성공 노드
-    classDef failure fill:#ffcccb,stroke:#ff0000,stroke-width:2px; %% 실패 노드
-    classDef important fill:#add8e6,stroke:#0000ff,stroke-width:2px; %% 중요 노드
+    classDef success fill:#d0f0c0,stroke:#008000,stroke-width:2px;
+    classDef failure fill:#ffcccb,stroke:#ff0000,stroke-width:2px;
+    classDef important fill:#add8e6,stroke:#0000ff,stroke-width:2px;
 
     %% 스타일 적용
     class FE_DISCORD_SUCCESS,BE_DISCORD_SUCCESS,AI_DISCORD_SUCCESS success;
