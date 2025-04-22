@@ -64,30 +64,26 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 
 ```mermaid
 flowchart TD
-  DEV[개발자 로컬 PC] --> BUILD[앱 빌드 및 압축 (JAR/ZIP)]
-  BUILD --> SCP_NGINX[SCP로 EC2-1 전송 (프론트)]
-  BUILD --> SCP_BACKEND[SCP로 EC2-2 전송 (백엔드)]
-  BUILD --> SCP_GCP[SCP로 GCP 전송 (AI)]
+  DEV[개발자 로컬 PC]
+  BUILD[앱 빌드 및 압축 파일 생성]
+  SCP1[SCP → EC2-1 (프론트)]
+  SCP2[SCP → EC2-2 (백엔드)]
+  SCP3[SCP → GCP (AI 서버)]
+  UNZIP1[EC2-1 압축 해제 및 실행]
+  UNZIP2[EC2-2 압축 해제 및 실행]
+  UNZIP3[GCP 압축 해제 및 실행]
+  S3[S3로 DB 백업 저장]
 
-  SCP_NGINX --> UNZIP_NGINX[EC2-1에서 압축 해제 및 실행]
-  SCP_BACKEND --> UNZIP_BACKEND[EC2-2에서 압축 해제 및 실행]
-  SCP_GCP --> UNZIP_GCP[GCP에서 압축 해제 및 실행]
+  DEV --> BUILD
+  BUILD --> SCP1
+  BUILD --> SCP2
+  BUILD --> SCP3
+  SCP1 --> UNZIP1
+  SCP2 --> UNZIP2
+  SCP3 --> UNZIP3
+  UNZIP2 --> S3
 
-  UNZIP_BACKEND --> S3_DB[S3로 DB 백업 저장]
 ```
-
-💡 구성 요소 설명 테이블
-
-| 구성 요소   | 설명                              | 포트       | 배포 위치     |
-|-------------|-----------------------------------|------------|---------------|
-| Route 53    | 도메인 요청을 EC2로 라우팅         | -          | AWS           |
-| Nginx       | 리버스 프록시, HTTPS 수신           | 443        | AWS EC2-1     |
-| Next.js     | 프론트엔드 SSR 및 정적 자산 처리   | 3000       | AWS EC2-1     |
-| Spring Boot | 백엔드 API 서버                    | 8080       | AWS EC2-2     |
-| PostgreSQL  | 백엔드용 데이터베이스              | 5432       | AWS EC2-2     |
-| FastAPI     | AI 서버, 추론 로직 처리            | 8000 (예시) | GCP           |
-| S3          | AI 결과 이미지 저장 및 DB 백업용    | -          | AWS           |
-| Dev PC      | 개발자의 로컬 환경에서 SCP 배포     | -          | 로컬          |
 
 ---
 
