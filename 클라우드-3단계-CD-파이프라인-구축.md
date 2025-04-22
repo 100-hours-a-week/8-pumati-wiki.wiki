@@ -544,15 +544,15 @@ Discord 알림 예시:
 
 ### 데이터베이스 마이그레이션 전략
 
-데이터베이스 스키마 변경 처리:
+PostgreSQL 기반의 데이터베이스 스키마 변경 처리:
 
-1. **Flyway 기반 마이그레이션**:
-   - SQL 스크립트 버전 관리
-   - 배포 전 자동 마이그레이션 실행
+1. **SQL 스크립트 기반 마이그레이션**:
+   - 버전별 SQL 스크립트 수동 관리
+   - 배포 과정에서 순차적 스크립트 실행
 
 2. **백업 및 롤백**:
-   - 마이그레이션 전 자동 DB 스냅샷 생성
-   - 실패 시 스냅샷 복원 옵션
+   - 마이그레이션 전 PostgreSQL DB 백업 생성
+   - 실패 시 백업에서 복원
 
 3. **마이그레이션 파이프라인 통합**:
    ```groovy
@@ -561,18 +561,40 @@ Discord 알림 예시:
        expression { params.SKIP_DB_MIGRATION != true }
      }
      steps {
-       // 마이그레이션 전 스냅샷 생성
-       sh "aws rds create-db-snapshot --db-instance-identifier ${DB_INSTANCE} --db-snapshot-identifier ${DB_INSTANCE}-pre-deploy-${BUILD_NUMBER}"
+       // 마이그레이션 전 PostgreSQL 백업 생성
+       script {
+         def timestamp = new Date().format('yyyyMMdd-HHmmss')
+         def backupPath = "/db_backups/${params.ENVIRONMENT}-${timestamp}"
+         
+         sshagent(["${params.ENVIRONMENT}-server-key"]) {
+           // 백업 디렉토리 생성
+           sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'mkdir -p ${backupPath}'"
+           
+           // PostgreSQL 백업
+           withCredentials([
+             string(credentialsId: "db-user-${params.ENVIRONMENT}", variable: 'DB_USER'),
+             string(credentialsId: "db-password-${params.ENVIRONMENT}", variable: 'DB_PASSWORD')
+           ]) {
+             sh """
+               ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'PGPASSWORD=${DB_PASSWORD} pg_dump -U ${DB_USER} -h localhost -d ${DB_NAME} -F c -f ${backupPath}/${DB_NAME}.dump'
+             """
+           }
+         }
+       }
        
-       // Flyway 마이그레이션 실행
-       withCredentials([string(credentialsId: 'db-url-${params.ENVIRONMENT}', variable: 'DB_URL'),
-                        string(credentialsId: 'db-user-${params.ENVIRONMENT}', variable: 'DB_USER'),
-                        string(credentialsId: 'db-password-${params.ENVIRONMENT}', variable: 'DB_PASSWORD')]) {
-         sh "flyway -url=${DB_URL} -user=${DB_USER} -password=${DB_PASSWORD} migrate"
+       // SQL 스크립트 실행
+       withCredentials([
+         string(credentialsId: "db-user-${params.ENVIRONMENT}", variable: 'DB_USER'),
+         string(credentialsId: "db-password-${params.ENVIRONMENT}", variable: 'DB_PASSWORD')
+       ]) {
+         // 마이그레이션 스크립트 실행
+         sh "ssh -o StrictHostKeyChecking=no ec2-user@${DB_HOST} 'cd ~/scripts && PGPASSWORD=${DB_PASSWORD} ./apply-pg-migrations.sh ${DB_NAME} ${DB_USER} localhost'"
        }
      }
    }
    ```
+
+위 코드는 EC2에 설치된 PostgreSQL을 사용하도록 수정되었습니다. MySQL 관련 명령어 대신 `pg_dump`와 PostgreSQL 명령어를 사용하고, 환경 변수 `PGPASSWORD`를 통해 인증을 처리합니다.
 
 ---
 
@@ -610,19 +632,10 @@ Discord 알림 예시:
 
 ```mermaid
 flowchart TD
-    %% CI 파이프라인 섹션
-    subgraph CI["CI 파이프라인"]
-        git["Git 저장소"] --> build["빌드 (Maven/Gradle)"]
-        build --> test["테스트 (단위/통합)"]
-        test --> analysis["정적 분석 (SonarQube)"]
-        analysis --> artifact["아티팩트 생성 (.jar/.zip)"]
-    end
+    %% CD 파이프라인 시작
+    s3["S3에 저장된<br/>빌드 아티팩트"] --> trigger["CD 파이프라인 트리거"]
 
-    %% S3 저장소 - 문제가 있던 부분 수정
-    artifact --> s3["S3 저장소<br/>아티팩트 보관"]
-    s3 --> trigger["CD 파이프라인 트리거"]
-
-    %% CD 파이프라인 섹션
+    %% CD 파이프라인 섹션 
     subgraph CD["CD 파이프라인"]
         trigger --> download["아티팩트 다운로드"]
         download --> config["환경별 설정 주입"]
@@ -657,8 +670,8 @@ flowchart TD
 
     %% 데이터베이스 처리
     subgraph Database["데이터베이스 처리"]
-        backup["DB 백업 생성"] --> migrate["Flyway 마이그레이션"] 
-        migrate --> verify["마이그레이션 검증"]
+        backup["PostgreSQL DB 백업 생성"] --> db_scripts["SQL 스크립트 실행"] 
+        db_scripts --> verify["데이터베이스 검증"]
         verify -- "실패" --> restore["백업에서 복원"]
     end
 
@@ -669,8 +682,7 @@ flowchart TD
     ProdEnv --> Monitoring
     Monitoring --> alerts
     
-    %% 스타일 정의 - 깃허브와 호환되는 간단한 형식으로 변경
-    classDef blue fill:#b3d1ff,stroke:#6666ff
+    %% 스타일 정의
     classDef green fill:#b3ffb3,stroke:#4ca64c
     classDef red fill:#ffcccc,stroke:#ff6666
     classDef yellow fill:#ffffb3,stroke:#d6d600
@@ -678,7 +690,6 @@ flowchart TD
     classDef gray fill:#f2f2f2,stroke:#a6a6a6
     
     %% 스타일 적용
-    class CI blue
     class CD green
     class DevEnv yellow
     class ProdEnv purple
