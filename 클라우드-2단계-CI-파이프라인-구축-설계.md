@@ -44,7 +44,7 @@
 ## ✅ 2. 아키텍처 및 리소스 구성
 
 ### AWS 인프라 아키텍처 구성도
-<img width="1064" alt="스크린샷 2025-04-22 오후 3 09 20" src="https://github.com/user-attachments/assets/586c2ca5-2caf-4419-909a-582a8382812d" />
+![image](https://github.com/user-attachments/assets/f3069b23-a64c-4102-b5ac-3e7573640cc8)
 
 ### CI 파이프라인 다이어그램
 
