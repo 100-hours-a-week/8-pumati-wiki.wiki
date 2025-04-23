@@ -31,7 +31,7 @@ AI 서버는 GCP에서 실행하며, 프론트와 백엔드 서비스는 AWS EC2
 | AI 서버      | GCP                | FastAPI                |
 
 ## 2-2. AWS 인프라 아키텍처 구성도
-<img width="989" alt="스크린샷 2025-04-21 오후 5 53 42" src="https://github.com/user-attachments/assets/7ab4d11c-67af-4fe1-b60d-bbe7edb58c6b" />
+![image](https://github.com/user-attachments/assets/a360b915-160c-499f-83f5-b63736e50bb4)
 
 ## 2-3. 인프라 아키텍처 흐름 설명
 
