@@ -4,7 +4,7 @@
 <li><strong>문서 수집</strong>: 각 팀의 GitHub에서 README, Issues, PR 등을 크롤링</li>
 <li><strong>Text Splitting</strong>: 문서를 500~1000자 단위로 의미 있는 덩어리(chunk)로 분리</li>
 <li><strong>임베딩 변환</strong>: 문장을 의미 기반 벡터로 변환 (SentenceTransformer 기반 모델 사용)</li>
-<li><strong>Vector DB 저장</strong>: FAISS 또는 Chroma에 벡터 저장</li>
+<li><strong>Vector DB 저장</strong>: Chroma에 벡터 저장</li>
 <li><strong>질문 임베딩</strong>: 사용자의 질문도 벡터화</li>
 <li><strong>코사인 유사도 검색</strong>: 가장 유사한 문서 chunk 추출</li>
 <li><strong>Prompt 구성</strong>: 검색된 문서 + 질문을 LLM에게 전달할 프롬프트로 구성</li>
@@ -20,6 +20,9 @@ Vector DB | Chroma | 문서 벡터 저장 및 검색
 검색 알고리즘 | cosine similarity | 질문 벡터와 유사한 문서 찾기
 프롬프트 구성 | PromptTemplate | 문서 + 질문을 하나의 입력문으로 구성
 언어모델 | HuggingFaceHub (Mistral-7B-Instruct) | 최종 응답 생성
+
+
+<!-- notionvc: 248c98bd-9de3-4963-aaeb-59596c759d35 -->
 
 ### 3. 🧪 구현 코드 일부 (요약)
 
@@ -63,24 +66,42 @@ qa_chain = RetrievalQA.from_chain_type(
     chain_type_kwargs={"prompt": prompt}
 )
 
+# 사용 예시
+qa_chain.run({"question": "FE팀에 로그인 기능 바뀜?", "team": "Team 8"})
+
 ```
 
 ---
 
 <h3>4. ✅ 체인을 도입한 이유 및 장점</h3>
 
+
 항목 | 설명
 -- | --
-🎯 정확도 향상 | 문서 전체가 아닌 관련된 조각만 추출하여 질문에 더 정밀하게 응답 가능
+🎯 정확도 향상 | 문서 전체가 아닌 관련된 조각만 추출하여 질문에 더 정밀하게 응답 가능<br>문맥 없는 단일 호출보다 GitHub 커밋 기반 문맥을 포함한 RAG 방식이 더 정확한 답변 생성 가능(문맥 기반 코드 변경 설명 제공) |  
 ⚙️ 복잡한 작업 자동화 | “작업 목록 알려줘” 같은 질의에 대해 검색 + 요약 + 생성까지 자동화 가능
 💬 서비스 연관성 | 팀별 GitHub 데이터를 기반으로 맞춤형 챗봇 서비스 구현이 목표인 만큼 RAG 기반이 적합
 📈 확장성 | 추후 API 호출, 계산기, 문서 생성 등 Agent 기능 확장 용이
+재사용성 | LangChain Retriever, Prompt Template, Guardrails 모듈은 재사용 가능
+멀티스텝 효과 | 입력 전처리 + 검색 + 프롬프트 구성 + 후처리를 명확히 분리할 . 수있어서 테스트/유지보수 용이
 
 
-
-<hr>
-<h3>🔄 확장 계획</h3>
+<p><strong>🔄 확장 계획</strong></p>
 <ul>
-<li>나중에 각 팀에게 <strong>자동 알림/보고서 생성 기능</strong> 붙이고 싶을 때 → Agent 도입</li>
-<li>질문 흐름이 복잡해질 경우 → <code>ConversationalRetrievalChain</code> 활용 가능</li>
+<li>나중에 각 팀에게 <strong>자동 알림/보고서 생성 기능</strong> 붙이고 싶을 때 → Agent 도입</li>
+<li>질문 흐름이 복잡해질 경우 → <code>ConversationalRetrievalChain</code> 활용 가능</li>
 </ul>
+<ol>
+<li>
+<p>체인을 도입하지 않기로 한 경우, <strong>현재 단일 단계 모델 호출로도 서비스 요구를 충족할 수 있는 근거</strong>와, 향후 필요 시 어떻게 확장할 수 있을지에 대한 언급.</p>
+<p>운세/댓글 기능에는 체인을 도입하지 않은 이유</p>
+
+이유 | 설명
+-- | --
+단일 입력 → 단일 응답 구조 | 운세나 댓글 생성은 외부 지식 검색이 필요하지 않음 (pure generation task)
+Prompt tuning으로 충분 | 프롬프트만 잘 구성하면 좋은 결과 가능 (e.g., tone="유쾌하게")
+복잡도 증가 불필요 | LangChain 체인 도입 시 오히려 오버헤드 발생 가능
+
+
+</li>
+</ol>
