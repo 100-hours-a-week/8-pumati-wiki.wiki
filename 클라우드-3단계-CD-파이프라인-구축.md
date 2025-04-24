@@ -54,10 +54,27 @@
 
 4. Route 53 도메인 구성
 - dev.pumati.com / pumati.com
-   → 각 VPC의 엔드포인트와 연결되는 도메인 구조 정립
+
 ---
 
-## 2. CD 파이프라인 도입 배경
+# 2. 아키텍처 및 리소스 구성
+## 2-1. 3단계 CD 파이프라인 배포 리소스 구성
+
+이 배포 단계에서는 보안성과 확장성을 고려해 프론트엔드 / 백엔드 / DB를 각각 분리된 서브넷에 배포하고, Blue-Green 배포 전략과 OpenVPN 관리 노드가 포함됨.
+AI 서버는 여전히 GCP에서 실행됨.
+
+
+서비스 | 배포 위치 | 주요 구성 요소
+-- | -- | --
+프론트엔드 | AWS EC2 (Public Subnet) | Next.js, Nginx
+백엔드 | AWS EC2 (Private Subnet - App) | Spring Boot
+데이터베이스 | AWS EC2 (Private Subnet - DB) | MySQL
+관리 서버 | AWS EC2 (Public Subnet - Management) | Jenkins, OpenVPN
+AI 서버 | GCP (Public Subnet) | FastAPI, AI Model
+
+
+
+# 2. CD 파이프라인 도입 배경
 
 ### CD와 CI의 차이점
 
