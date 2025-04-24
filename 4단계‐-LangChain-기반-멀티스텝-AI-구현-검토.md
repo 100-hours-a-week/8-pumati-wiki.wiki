@@ -15,7 +15,7 @@
 
 구성 요소 | 도구/리소스 | 역할
 -- | -- | --
-문서 임베딩 | HuggingFaceEmbeddings("all-MiniLM-L6-v2") | 문장 의미를 벡터화
+문서 임베딩 | HuggingFaceEmbeddings("intfloat/multilingual-e5-small") | 문장 의미를 벡터화
 Vector DB | Chroma | 문서 벡터 저장 및 검색
 검색 알고리즘 | cosine similarity | 질문 벡터와 유사한 문서 찾기
 프롬프트 구성 | PromptTemplate | 문서 + 질문을 하나의 입력문으로 구성
