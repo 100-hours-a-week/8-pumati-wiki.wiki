@@ -40,7 +40,7 @@
 2단계에서 구축한 Jenkins 기반 CI 파이프라인을 확장하여 애플리케이션 배포 자동화에 집중하며, 차후 단계에서 도입될 컨테이너화를 고려한 설계로 구성
 
 1. CI/CD 구성 변화
-AWS 인프라는 Jenkins로 CI/CD 진행
+- AWS 인프라는 Jenkins로 CI/CD 진행
 GCP AI 인프라는 GitHub Actions로 CI/CD 수행
 
 2. 네트워크 아키텍처 변화
