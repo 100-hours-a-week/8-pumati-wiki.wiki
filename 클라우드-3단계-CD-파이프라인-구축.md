@@ -33,7 +33,7 @@
 # 3단계: CD(지속적 배포) 파이프라인 구축 설계
 
 ---
-![image](https://github.com/user-attachments/assets/2013d8f0-0977-4a4f-8391-805c7eea281b)
+
 # 1. 개요
 
 3단계에서는 2단계의 CI(지속적 통합) 파이프라인을 확장하여 CD(지속적 배포) 체계를 구축. 
@@ -72,9 +72,51 @@ AI 서버는 여전히 GCP에서 실행됨.
 관리 서버 | AWS EC2 (Public Subnet - Management) | Jenkins, OpenVPN
 AI 서버 | GCP (Public Subnet) | FastAPI, AI Model
 
+## 2-2. AWS 인프라 아키텍처 구성도
+![image](https://github.com/user-attachments/assets/2013d8f0-0977-4a4f-8391-805c7eea281b)
 
+💡 사용자 흐름
+(User → 프론트 → 백엔드 → AI → 결과 표시)
 
-# 2. CD 파이프라인 도입 배경
+사용자가 웹 서비스에 접속하면, Route53을 통해 도메인 이름 기반 요청이 ALB를 거쳐 AWS Prod VPC 내 프론트엔드 EC2 (Blue 또는 Green) 로 전달됨.
+
+프론트엔드 EC2의 Nginx가 443 포트(HTTPS)로 요청을 수신하고,
+
+정적 자산 요청은 Next.js의 3000 포트로 프록시됨 → SSR 페이지 렌더링 수행
+
+동적 API 요청은 Nginx를 통해 백엔드 8080 포트(Spring Boot)로 프록시됨
+
+백엔드 EC2는 내부 MySQL (3306) 과 통신하며 로직을 수행
+
+AI 기능 요청이 있는 경우, 백엔드는 GCP에 위치한 FastAPI 서버로 외부 요청을 보냄
+
+FastAPI는 AI 모듈을 통해 이미지 등 결과물을 생성하고, AWS S3.Image에 저장
+
+백엔드는 해당 결과물의 S3 URL을 프론트로 전달
+
+사용자 브라우저는 결과물을 S3에서 불러와 렌더링함
+
+개발자 흐름
+(코드 배포 및 인프라 관리 관점)
+
+개발자는 GitHub에 코드를 push하면, GitHub Actions가 CI 파이프라인을 수행하고,
+
+테스트/빌드 후, 산출물(정적 자산, JAR 파일 등)을 S3(CI/CD Version)에 업로드함
+
+Jenkins (Dev 또는 Prod VPC의 EC2 Management 서버)는 이를 감지하여 CD 파이프라인을 실행
+
+해당 산출물을 대상 EC2 (Blue/Green 중 하나)에 배포함
+
+배포된 인스턴스는 서비스에 반영되기 전, ALB에 등록되어 헬스체크 확인
+
+헬스체크가 성공하면 트래픽을 Blue에서 Green(혹은 반대)으로 스위칭 (Blue/Green 배포)
+
+DB는 EC2 내부에 구성되며, 주기적으로 S3에 백업됨
+
+프라이빗 서브넷 접근을 위해 OpenVPN을 사용하여 Jenkins나 백엔드 서버에 보안 접근 가능
+
+GCP AI 서버는 GitHub Actions로 별도 CD 수행, FastAPI + 모델 업데이트를 독립적으로 관리함
+## 2-3. 
 
 ### CD와 CI의 차이점
 
