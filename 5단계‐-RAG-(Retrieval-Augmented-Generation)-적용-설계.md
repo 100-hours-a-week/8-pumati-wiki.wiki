@@ -1,51 +1,57 @@
 ## RAG 기반 GitHub 요약 챗봇 설계 문서
 
-### 1. RAG를 적용할 경우 전체 데이터 흐름도 (사용자 질의 → 검색 → 결과 → 모델 응답)
+### 1. RAG를 적용할 경우 전체 데이터 흐름도
 
 ```css
-[User 질문]
+[사용자 질의]
    ↓
 [질문 임베딩]
    ↓
-[VectorDB에서 의미 기반 유사 문서 검색 (Top-k)]
+[VectorDB(Chroma)에서 의미 기반 유사 문서 검색 (Top-k)]
    ↓
 [관련 문서들 추출 → context 구성]
    ↓
-[질문 + context → LLM 프롬프트로 전달]
+[질문 + context → LLM 프롬프트로 작성]
    ↓
 [LLM이 최종 응답 생성]
    ↓
 [사용자에게 출력]
 ```
 
-> “모델이 직접 기억하지 않아도, 외부 문서를 실시간으로 검색해 context로 넣어주는 구조”
+> '사용자 질의 → 검색 → 결과 → 모델 응답' 으로 “모델이 직접 github 문서 내 모든 사항을 기억하지 않아도, 외부 문서를 실시간으로 검색해 context로 넣어주는 구조”
+
+<br>
 
 ### 2. 사용하려는 외부 지식 소스에 대한 설명
 
 | 소스 | 설명 | 선택 이유 |
 | --- | --- | --- |
-| 🔹 **VectorDB (Chroma)** | 팀별 GitHub 활동 내용을 문서 단위로 임베딩한 후 저장. 이후 의미 유사도를 기준으로 검색할 수 있음. | ✅ 유사 질의 검색이 가능하며, 경량화된 구조로 빠른 추론과 통합이 가능함. LangChain과도 손쉽게 연동됨. |
+| 🔹 **VectorDB (Chroma)** | 팀별 GitHub 활동 내용을 문서 단위로 임베딩한 후 저장. 이후 의미 유사도를 기준으로 검색 가능. | ✅ 유사 질의 검색이 가능하며, 경량화된 구조로 빠른 추론과 통합이 가능함. LangChain과도 쉽게 연동됨. |
 | 🔹 **GitHub 커밋/릴리즈 문서** | GitHub API를 통해 각 팀의 레포에서 주간 단위로 커밋 메시지, 릴리즈 노트, PR 내용을 수집하여 요약 텍스트 문서로 가공. | ✅ 팀의 최신 개발 활동을 반영할 수 있는 신뢰도 높은 지식 소스이며, 자동화된 방식으로 최신화 가능함. |
+| 🔹 **GitHub Wiki 문서** | GitHub 클롤링으로 각 팀의 레포 내 Wiki 페이지 내용을 주간 단위로 수집 및 파싱하여 요약 텍스트 문서로 가공. | ✅ 팀 내 기술 문서, 설정 가이드, 회의 기록 등 구조화된 내부 지식을 포함하고 있어, 사용자 질문에 대한 정성적인 답변 품질을 높이는 데 기여함. |
 
 <details>
-<summary>수집 주기:</summary>
+<summary>수집 주기</summary>
 매주 1회, 팀별 레포 URL 목록을 기준으로 자동 크롤링  
-  - 주 1회 이유:
-    - 주간 배치 방식이 안정적이고 운영 리스크가 낮음  
+  - 주 1회 기간 선정 이유:
+    - 주간 배치 방식이 안정적이며 운영 리스크가 낮음  
     - 질문 응답의 실시간이 더 중요하다고 판단  
     - 비용 절감(불필요한 실시간성)  
-    - 주간미팅과 같이 지난주에 다른팀들이 무엇을 하였는지 보기 용이  
+    - 다른 팀의 업무 진행상황을 공유하기 용이함
 </details>
 
 <details>
-<summary>전처리 방식:</summary>
+<summary>전처리 방식</summary>
 feat, fix, refactor 등 prefix 정규화, HTML/markdown 태그 제거, 중복 커밋 제거  
 </details>
 
 <details>
-<summary>결과 형태:</summary>
+<summary>결과 형태</summary>
 팀별 `Document(page_content, metadata={team, date, repo})`
 </details>
+
+<details>
+<summary>RAG 사용시 이점</summary>
 
 | 이유 | 설명 |
 | --- | --- |
@@ -55,7 +61,9 @@ feat, fix, refactor 등 prefix 정규화, HTML/markdown 태그 제거, 중복 �
 | 검색 품질 | 임베딩 기반 검색으로 **질문이 정확하지 않아도 관련 문서 탐색 가능** |
 | 유지보수 유연성 | GitHub 크롤러와 VectorDB 저장 분리가 가능해 파이프라인 확장 용이 |
 
+</details>
 
+<br>
 
 ### 3. 검색을 위한 구현 내용 및 모델과의 통합 방법
 
@@ -65,6 +73,7 @@ feat, fix, refactor 등 prefix 정규화, HTML/markdown 태그 제거, 중복 �
 | 항목 | 내용 |
 | --- | --- |
 | 모델 | BAAI/bge-small-en-v1.5 or OpenAI ada-002 |
+| 선정이유 | 다국어에 유용한 임베딩 모델을 사용하여 Github문서 해석의 품질을 높이기 위함 |
 | 방식 | 문단 단위로 나눈 GitHub 요약을 문서로 임베딩 |
 | 인덱싱 | Chroma를 통해 Top-k 검색 가능하게 구성 |
 
@@ -110,6 +119,8 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 
 </details>
 
+<br>
+
 ### 4. RAG 적용 전후의 예상 효과 및 검증 계획
 
 <details>
@@ -132,6 +143,8 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 
 </details>
 
+<br>
+
 ### 5. RAG가 적합한 이유
 
 <details>
@@ -145,6 +158,8 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 | 환각 발생 가능 | “모름” 대신 **없는 팀 정보 만들어낼 수 있음** |
 
 </details>
+
+<br>
 
 ### 6. 선택한 방안이 서비스 목표에 부합하는 설명
 
@@ -162,8 +177,9 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 | 주차별 검색도 가능 | “이번 주 뭐했어?” → `metadata={"week": "2025-W15"}` 필터 추가 |
 | 빠르고 정밀한 RAG | 유사도만으로 검색 시 노이즈 발생 가능, 메타 필터로 제거 가능 |
 
+<br>
 
-### 최종 요약
+## 최종 요약
 | 항목 | 결론 |
 | --- | --- |
 | 데이터 흐름 | 질문 → 임베딩 → 벡터 검색 → LLM 응답 |
