@@ -19,7 +19,7 @@
 Vector DB | Chroma | 문서 벡터 저장 및 검색
 검색 알고리즘 | cosine similarity | 질문 벡터와 유사한 문서 찾기
 프롬프트 구성 | PromptTemplate | 문서 + 질문을 하나의 입력문으로 구성
-언어모델 | HuggingFaceHub (Mistral-7B-Instruct) | 최종 응답 생성
+언어모델 | HuggingFaceHub (HyperCLOVAX-SEED-Text-Instruct-1.5B) | 최종 응답 생성
 
 
 <!-- notionvc: 248c98bd-9de3-4963-aaeb-59596c759d35 -->
@@ -57,7 +57,7 @@ A팀의 최근 작업 내역이야:
 )
 
 # 4. LLM 설정
-llm = HuggingFaceHub(repo_id="mistralai/Mistral-7B-Instruct-v0.3")
+llm = HuggingFaceHub(repo_id=""naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-1.5B"")
 
 # 5. 체인 정의
 qa_chain = RetrievalQA.from_chain_type(
