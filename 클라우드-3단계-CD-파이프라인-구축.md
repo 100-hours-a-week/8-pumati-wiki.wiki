@@ -43,17 +43,17 @@
   - AWS 인프라는 Jenkins로 CI/CD 진행
   - GCP AI 인프라는 GitHub Actions로 CI/CD 수행
 
-2. 네트워크 아키텍처 변화
-- 3-Tier 아키텍처 적용
-- Dev VPC / Prod VPC 분리
-- 각 VPC에 Public / Private App / Private DB 서브넷 구성
+- 네트워크 아키텍처 변화
+  - 3-Tier 아키텍처 적용
+  - Dev VPC / Prod VPC 분리
+  - 각 VPC에 Public / Private App / Private DB 서브넷 구성
 
-3. Blue-Green 배포 구조 도입 (Prod VPC)
-- Blue (v1), Green (v2)로 나눠서 배포
-- ALB를 통해 트래픽 스위칭 가능 및 롤백/버전 전환 용이
+- Blue-Green 배포 구조 도입 (Prod VPC)
+  - Blue (v1), Green (v2)로 나눠서 배포
+  - ALB를 통해 트래픽 스위칭 가능 및 롤백/버전 전환 용이
 
-4. Route 53 도메인 구성
-- dev.pumati.com / pumati.com
+- Route 53 도메인 구성
+  - dev.pumati.com / pumati.com
 
 ---
 
