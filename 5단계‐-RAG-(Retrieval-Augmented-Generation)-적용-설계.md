@@ -68,7 +68,7 @@ feat, fix, refactor 등 prefix 정규화, HTML/markdown 태그 제거, 중복 �
 ### 3. 검색을 위한 구현 내용 및 모델과의 통합 방법
 
 <details>
-<summary>임베딩 방식: </summary>
+<summary>a. 임베딩 </summary>
 
 | 항목 | 내용 |
 | --- | --- |
@@ -87,7 +87,7 @@ vectordb_team3.add_documents([doc])
 ```
 </details>
 <details>
-<summary>검색 쿼리 예시: </summary>
+<summary>b. 검색 쿼리 </summary>
 
 ```python
 # 예: team3 전용 챗봇에서 질의
@@ -99,7 +99,7 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 ```
 </details>
 <details>
-<summary>LLM 프롬프트 통합 예시: </summary>
+<summary>c. LLM 프롬프트 통합 </summary>
 
 ```
 [System]
@@ -124,7 +124,7 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 ### 4. RAG 적용 전후의 예상 효과 및 검증 계획
 
 <details>
-<summary>🔹예상 효과: </summary>
+<summary>🔹예상 효과 </summary>
 
 | 비교 항목 | RAG 적용 전 (모델 단독) | RAG 적용 후 (팀별 RAG) |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 | 팀 구분 | ❌ 모든 팀을 혼합된 상태로 인식하거나, 임의의 팀으로 응답할 위험 있음 | ✅ 챗봇이 팀 단위로 완전히 분리되어 해당 팀의 문서만 검색함으로써 응답 대상 혼동 없음 |
 </details>
 <details>
-<summary>🔹 검증 계획: </summary>
+<summary>🔹 검증 계획 </summary>
 | 항목 | 설명 |
 | --- | --- |
 | 🔹 실사용 테스트 시나리오 | 예: "3조 이번 주 백엔드 뭐 했어?", "이미지 기능 추가한 팀 알려줘" 등 |
@@ -147,8 +147,8 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 
 ### 5. RAG가 적합한 이유
 
-<details>
-<summary>현재 구조에서는 RAG가 적합하지만, 만약 RAG를 제외한다면:</summary>
+현재 구조에서는 RAG가 적합하지만, 만약 RAG를 제외한다면 아래와 같은 문제점이 발생할 수 있다.
+
 ❌ 문제점:
 
 | 항목 | 설명 |
@@ -161,7 +161,7 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 
 <br>
 
-### 6. 선택한 방안이 서비스 목표에 부합하는 설명
+### 6. 선택한 방안이 서비스 목표에 부합하는 이유
 
 | 서비스 목표 | 적용 구조 적합성 |
 | --- | --- |
@@ -170,12 +170,16 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 | 검색 속도와 효율 | 경량 VectorDB + 단문 응답으로 처리 시간 최소화<br>미리 크롤링해서 VectorDB에 저장해뒀기 때문에, 실시간 API 호출 없이 빠르게 검색 가능 |
 | 확장성 | 팀 수가 늘어나도 구조 변화 없이 대응 가능 |
 
-정확도 예시(메타 검색)
+
+<details>
+<summary>정확도 예시(메타 검색)</summary>
 | 기능 | 효과 |
 | --- | --- |
 | 팀별 챗봇 완전 분리 | 1조, 2조, 3조 각 챗봇이 자신의 문서만 검색하게 제한 가능 |
 | 주차별 검색도 가능 | “이번 주 뭐했어?” → `metadata={"week": "2025-W15"}` 필터 추가 |
 | 빠르고 정밀한 RAG | 유사도만으로 검색 시 노이즈 발생 가능, 메타 필터로 제거 가능 |
+
+</details>
 
 <br>
 
