@@ -8,7 +8,7 @@
 
 ### 설계 과제
 
-1. **Kubernetes 도입 필요성 결정:** 현재 서비스의 구조와 운영 요구사항을 검토하여 Kubernetes 도입 여부와 필요성을 평가합니다. 왜 Kubeadm만으로는 부족한지, Kubernetes를 도입함으로써 얻을 수 있는 **추가 이점**은 무엇인지 서비스를 기반으로 설명하십시오. (예: “서비스 구성요소가 10여 개 마이크로서비스로 늘어났고, 복잡한 배포 시나리오(예: Canary 배포)가 필요하여 Kubernetes의 세분화된 컨트롤이 요구된다.”)
+1. **Kubernetes 도입 필요성 결정:** 현재 서비스의 구조와 운영 요구사항을 검토하여 Kubernetes 도입 여부와 필요성을 평가합니다. 왜 Kubeadm만으로는 부족한지, Kubernetes를 도입함으로써 얻을 수 있는 **추가 이점**은 무엇인지 서비스를 기반으로 설명하십시오. (예: "서비스 구성요소가 10여 개 마이크로서비스로 늘어났고, 복잡한 배포 시나리오(예: Canary 배포)가 필요하여 Kubernetes의 세분화된 컨트롤이 요구된다.")
 2. **쿠버네티스 배포 아키텍처 설계:** Kubernetes 클러스터 상에서 서비스를 운영하기 위한 아키텍처를 설계합니다. **클러스터 구성**(마스터/컨트롤 플레인과 노드 수, etcd 백엔드 여부 혹은 managed 서비스 이용 여부), **네임스페이스** 구성 전략, 애플리케이션을 배포할 Kubernetes 리소스 종류(Deployment, StatefulSet, DaemonSet 등)와 각각의 설정을 결정하십시오. 또한 **서비스 디스커버리와 로드 밸런싱**을 어떻게 구현할지(Service 객체, Ingress 또는 LoadBalancer 서비스 사용 등), **스토리지**가 필요한 경우 PersistentVolume/PersistentVolumeClaim 설계, **컨피그/시크릿** 관리 방안 등을 종합적으로 고려합니다.
 3. **구성도 및 기술 명세:** 설계한 Kubernetes 기반 시스템 구조를 다이어그램으로 작성하고, 주요 리소스 및 설정 내용을 명세합니다. 다이어그램에는 클러스터 내 노드들, 파드(Pod)와 서비스(Service)의 관계, 외부 트래픽 흐름(Ingress 등) 등이 포함되어야 합니다. 명세에는 Kubernetes에서 사용될 **리소스 매니페스트**에 대한 설명(예: 각 Deployment마다 Replica 수와 업데이트 전략, 사용 이미지, 리소스 요청/제한, 부하분산 방식)과 함께, 클러스터 운영과 관련된 핵심 파라미터(API 서버 Endpoint나 Namespace 구조 등)를 기술합니다. 필요시 중요 매니페스트(YAML) 조각을 예시로 포함하여 설계 내용을 뒷받침하십시오.
 
@@ -18,3 +18,59 @@
 - **설계 설명 및 타당성 보고서:** 왜 Kubernetes를 도입하기로 했는지 서비스 맥락에서 충분히 설명한 문서. 여기에는 Kubeadm **대비 추가로 충족해야 할 요구사항**과 Kubernetes로 그것을 해결하는 방식이 포함됩니다. (예: 고급 배포전략 필요 -> Kubernetes의 Rolling Update 및 **Canary** 구현으로 대응) 또한 Kubernetes 리소스 선택과 구성에 대한 설명(Deployment vs StatefulSet 사용 이유 등)을 담아 **설계상의 의사결정 근거**를 명확히 합니다.
 - **Kubernetes 리소스 명세서:** 서비스 배포에 사용되는 주요 Kubernetes 리소스들의 설정 값을 표 또는 목록으로 제시합니다. (예: 각 Deployment의 이름, Replica 개수, 컨테이너 자원 할당(CPU/메모리), 사용 이미지, 적용된 HPA(Horizontal Pod Autoscaler) 설정, ConfigMap/Secret 항목 등) 또한 클러스터 구성에 특이사항이 있다면 (예: Node 간 스케줄링 제한, Taint/Toleration, 네트워크 정책) 함께 기술합니다. 가능하다면 부분적인 **YAML 매니페스트 예시**를 포함하여, 실제 구현에 가깝게 표현합니다.
 - **추가 자료(선택):** Kubernetes 환경에서의 배포 시나리오를 보여주는 **예시**를 포함할 수 있습니다. (예: 신규 버전 배포 시 Rolling Update가 진행되는 순서를 도식화, 실패 시 **Helm** Rollback 예시, Kubernetes Dashboard나 kubectl 출력 예시 등) 이러한 자료를 통해 Kubernetes 도입의 효과와 운영 과정을 더욱 명확히 전달하십시오.
+
+
+**목차**
+1. [개요](#1-개요)
+2. [아키텍처 및 리소스 구성](#2-아키텍처-및-리소스-구성)
+3. [도입 배경 및 기술 스택 선정 이유](#3-도입-배경-및-기술-스택-선정-이유)
+4. [설치 및 배포 방법](#4-설치-및-배포-방법)
+5. [상세 배포 절차](#5-상세-배포-절차)
+6. [Kubernetes 리소스 명세 및 매니페스트 예시](#6-kubernetes-리소스-명세-및-매니페스트-예시)
+7. [배포 및 운영 시나리오](#7-배포-및-운영-시나리오)
+
+### 1. 개요
+
+#### 본 단계의 목적과 Kubernetes 도입 의의
+
+본 단계는 5단계에서 구축한 kubeadm 기반 수동 클러스터를 넘어서, AWS EKS 기반 Kubernetes 환경에서의 배포 자동화 구조를 설계 및 구현하는 것을 목표로 한다. Kubeadm은 Kubernetes의 동작 원리를 학습하고 직접 구성해볼 수 있다는 점에서 교육적 가치는 높지만, 운영 환경에서는 다음과 같은 구현·운영 측면의 구조적 한계를 가진다.
+
+- Helm이나 GitOps(예: ArgoCD)도 kubeadm 위에서 동작 가능하지만, Ingress Controller, LoadBalancer, External DNS, OIDC, IAM 연동 등을 수동으로 구성해야 하며, 연동 과정이 복잡하고 안정성 확보가 어렵다.
+- 서비스가 확장될수록 ConfigMap/Secret, PVC, HPA 등 리소스의 수가 증가하고, 클러스터 전체를 선언적으로 관리하기 위한 프레임워크 유지가 어렵다.
+- 클러스터 버전 업그레이드, 노드 증설, 서비스 분리, 권한 분리 등 운영 작업은 전적으로 수작업에 의존하게 되며, 자동화 수준이 낮아 운영 리스크가 크다.
+
+이에 따라 본 단계에서는 완전관리형 Kubernetes 서비스인 AWS EKS로 이전하고, Helm, GitOps, 오토스케일링, Ingress 연동 등 클라우드 네이티브 기능을 안정적으로 통합 운용할 수 있는 구조를 구축한다. 구체적으로는 다음과 같은 운영 이점을 확보한다:
+
+- Control Plane 자동 관리 및 고가용성 보장 (EKS 관리형)
+- Node Group 기반 Auto Scaling 및 HPA 연동
+- Helm 기반 선언적 배포 + GitOps 구조의 안정적 구성 관리
+- ALB Ingress Controller 및 IAM 인증 연계의 자동화
+- ConfigMap, Secret, PVC 등의 리소스를 통한 서비스별 상태 분리
+
+### 2. 아키텍처 및 리소스 구성
+- EKS 클러스터 구조
+- 주요 리소스 배치 구성도
+- 네임스페이스 및 리소스 분리 전략
+
+### 3. 도입 배경 및 기술 스택 선정 이유
+- Kubeadm의 한계
+- 서비스 확장에 따른 Kubernetes 도입 필요성
+- Helm, HPA, Ingress 등 스택 선정 이유
+
+### 4. 설치 및 배포 방법
+- EKS 설치 요약 (eksctl)
+- Helm 기반 배포
+- kubectl, CI 연동 개요
+
+### 5. 상세 배포 절차
+- 주요 리소스 배포 흐름
+- Rolling Update / HPA 동작 예시
+- Secret, ConfigMap, PVC 구성
+
+### 6. Kubernetes 리소스 명세 및 매니페스트 예시
+- Deployment 등 리소스 요약표
+- YAML 일부 예시 (update 전략, 리소스 설정 등)
+
+### 7. 배포 및 운영 시나리오
+- 사용자 요청 흐름
+- 장애 복구 및 무중단 서비스 유지 전략
