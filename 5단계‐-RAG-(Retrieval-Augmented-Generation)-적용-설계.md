@@ -72,7 +72,7 @@ feat, fix, refactor 등 prefix 정규화, HTML/markdown 태그 제거, 중복 �
 
 | 항목 | 내용 |
 | --- | --- |
-| 모델 | BAAI/bge-small-en-v1.5 or OpenAI ada-002 |
+| 모델 | intfloat/multilingual-e5-small |
 | 선정이유 | 다국어에 유용한 임베딩 모델을 사용하여 Github문서 해석의 품질을 높이기 위함 |
 | 방식 | 문단 단위로 나눈 GitHub 요약을 문서로 임베딩 |
 | 인덱싱 | Chroma를 통해 Top-k 검색 가능하게 구성 |
