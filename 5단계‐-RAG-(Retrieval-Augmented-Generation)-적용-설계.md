@@ -85,6 +85,19 @@ doc = Document(
 )
 vectordb_team3.add_documents([doc])
 ```
+<details>
+<summary>✅ 모델 선정과정: </summary>
+<img width="857" alt="image" src="https://github.com/user-attachments/assets/bc6f6782-ee01-4160-9c1b-f91665d5976a" />
+
+5개 질문에 대한 모델별 평균 유사도는 다음과 같다.
+
+모델 | 평균 유사도 (5개 질문) | 인코딩 시간 | 특징 요약
+-- | -- | -- | --
+intfloat/multilingual-e5-small | 0.8317 | 0.02s | 가장 높은 유사도 + 빠름 (밸런스 최고)
+paraphrase-multilingual-mpnet-base-v2 | 0.3254 | 0.01s | 매우 빠르지만 정확도 낮음
+BAAI/bge-m3 | 0.5087 | 0.04s | 정확도 중간, 속도는 느린 편
+
+</details>
 </details>
 <details>
 <summary>b. 검색 쿼리 </summary>
