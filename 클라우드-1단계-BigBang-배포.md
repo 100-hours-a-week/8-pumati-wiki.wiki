@@ -98,12 +98,7 @@ flowchart TD
 
 → **Next.js + Nginx 조합은 초기 개발 속도, 안정성, 분리된 아키텍처 구성을 동시에 만족시킴**
 
-## 3-2. 백엔드: Spring Boot + PostgreSQL
-
-- **Spring Boot**
-  - REST API 구성에 최적화된 프레임워크
-  - 의존성 관리가 간편하고 빌드 자동화(Gradle), 테스트 도구와도 친화적
-  - 팀의 백엔드 개발 경험과 가장 잘 맞는 선택지
+## 3-2. DB: MySQL
 
 - **PostgreSQL**
   - MySQL보다 **JSON 처리 성능이 뛰어나고**, **동시성 처리 및 트랜잭션 안정성**에 강점
