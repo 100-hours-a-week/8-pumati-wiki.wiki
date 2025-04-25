@@ -186,6 +186,7 @@ results = vectordb_team3.similarity_search_by_vector(query_embedding, top_k=3)
 
 <details>
 <summary>정확도 예시(메타 검색)</summary>
+
 | 기능 | 효과 |
 | --- | --- |
 | 팀별 챗봇 완전 분리 | 1조, 2조, 3조 각 챗봇이 자신의 문서만 검색하게 제한 가능 |
