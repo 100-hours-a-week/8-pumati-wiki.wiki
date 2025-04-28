@@ -1,6 +1,29 @@
 <h3>1. ✅ AI 추론 흐름도 및 단계별 작동 방식</h3>
 
-
+```
+[Document Collection (GitHub)] (직접 구현)
+     ↓
+[TextSplitter] (LangChain)
+     ↓
+[HuggingFaceEmbeddings] (문서 임베딩)
+     ↓
+[Chroma VectorStore] (저장)
+────────────────────────────
+     ↓
+[사용자 질문 입력]
+     ↓
+[HuggingFaceEmbeddings] (질문 임베딩)
+     ↓
+[Chroma.similarity_search()] (Top-k 검색)
+     ↓
+[PromptTemplate] (질문 + context 프롬프트 생성)
+     ↓
+[RetrievalQA] (LLM 응답 생성)
+     ↓
+[최종 사용자 응답 출력]
+```
+<details>
+<summary>각 단계별 설명</summary>
 
 | 단계 | 단계별 설명 |
 |:---|:---|
@@ -12,6 +35,8 @@
 | 코사인 유사도 검색 | 가장 유사한 문서 chunk 추출 |
 | Prompt 구성 | 검색된 문서 + 질문을 LLM에게 전달할 프롬프트로 구성 |
 | LLM 응답 생성 | 자연어 요약 및 응답 생성 |
+
+</details>
 
 <br>
 
