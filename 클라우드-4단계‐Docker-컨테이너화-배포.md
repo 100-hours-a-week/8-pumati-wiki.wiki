@@ -76,7 +76,7 @@ Docker 컨테이너화를 통해 달성하고자 하는 주요 목표는 다음�
 ---
 
 ## 2. 아키텍처 및 시스템 구성도
-<img width="1046" alt="스크린샷 2025-04-28 오후 5 21 07" src="https://github.com/user-attachments/assets/ed713266-6a89-4d2f-800c-5f846eca2c65" />
+<img width="1006" alt="스크린샷 2025-04-28 오후 5 22 18" src="https://github.com/user-attachments/assets/8d0400d3-26c1-47ea-b66d-4133d0d5c2b5" />
 
 
 ### 2.1 논리적 구성도
