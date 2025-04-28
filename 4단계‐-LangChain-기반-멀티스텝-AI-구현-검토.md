@@ -116,7 +116,7 @@ qa_chain.run({"question": "FE팀에 로그인 기능 업데이트 되었어?", "
 
 <p><strong>🔄 확장 계획</strong></p>
 <ul>
-<li>나중에 각 팀에게 <strong>자동 알림/보고서 생성 기능</strong> 붙이고 싶을 때 → Agent 도입</li>
+<li>나중에 각 팀에게 <strong>자동 알림/보고서 생성 기능</strong> 붙이고 싶을 때 → Agent 도입, MCP 도입</li>
 <li>질문 흐름이 복잡해질 경우 → <code>ConversationalRetrievalChain</code> 활용 가능</li>
 </ul>
 <ol>
