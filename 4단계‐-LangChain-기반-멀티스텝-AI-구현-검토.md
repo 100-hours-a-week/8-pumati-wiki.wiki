@@ -1,16 +1,20 @@
 <h3>1. ✅ AI 추론 흐름도 및 단계별 작동 방식</h3>
-<p><strong>설명:</strong></p>
-<ol>
-<li><strong>문서 수집</strong>: 각 팀의 GitHub에서 README, Issues, PR 등을 크롤링</li>
-<li><strong>Text Splitting</strong>: 문서를 500~1000자 단위로 의미 있는 덩어리(chunk)로 분리</li>
-<li><strong>임베딩 변환</strong>: 문장을 의미 기반 벡터로 변환 (SentenceTransformer 기반 모델 사용)</li>
-<li><strong>Vector DB 저장</strong>: Chroma에 벡터 저장</li>
-<li><strong>질문 임베딩</strong>: 사용자의 질문도 벡터화</li>
-<li><strong>코사인 유사도 검색</strong>: 가장 유사한 문서 chunk 추출</li>
-<li><strong>Prompt 구성</strong>: 검색된 문서 + 질문을 LLM에게 전달할 프롬프트로 구성</li>
-<li><strong>LLM 응답 생성</strong>: 자연어 요약 및 응답 생성</li>
-</ol>
-<hr>
+
+
+
+| 단계 | 단계별 설명 |
+|:---|:---|
+| 문서 수집 | 각 팀의 GitHub에서 README, Issues, Wiki 등을 크롤링 |
+| Text Splitting | 문서를 500~1000자 단위로 의미 있는 덩어리(chunk)로 분리 |
+| 임베딩 변환 | 문장을 의미 기반 벡터로 변환 (SentenceTransformer 기반 모델 사용) |
+| Vector DB 저장 | Chroma에 벡터 저장 |
+| 질문 임베딩 | 사용자의 질문도 벡터화 |
+| 코사인 유사도 검색 | 가장 유사한 문서 chunk 추출 |
+| Prompt 구성 | 검색된 문서 + 질문을 LLM에게 전달할 프롬프트로 구성 |
+| LLM 응답 생성 | 자연어 요약 및 응답 생성 |
+
+<br>
+
 <h3>2. 🔧 체인 내 도구 및 외부 리소스</h3>
 
 구성 요소 | 도구/리소스 | 역할
@@ -22,7 +26,7 @@ Vector DB | Chroma | 문서 벡터 저장 및 검색
 언어모델 | HuggingFaceHub (HyperCLOVAX-SEED-Text-Instruct-1.5B) | 최종 응답 생성
 
 
-<!-- notionvc: 248c98bd-9de3-4963-aaeb-59596c759d35 -->
+<br>
 
 ### 3. 🧪 구현 코드 일부 (요약)
 
@@ -36,7 +40,7 @@ from langchain.prompts import PromptTemplate
 from langchain.chains import RetrievalQA
 
 # 1. 임베딩 모델
-embedding = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+embedding = HuggingFaceEmbeddings(model_name="intfloat/multilingual-e5-small")
 
 # 2. Vector DB
 vector_db = Chroma(persist_directory="./team_vectors", embedding_function=embedding)
@@ -67,11 +71,10 @@ qa_chain = RetrievalQA.from_chain_type(
 )
 
 # 사용 예시
-qa_chain.run({"question": "FE팀에 로그인 기능 바뀜?", "team": "Team 8"})
+qa_chain.run({"question": "FE팀에 로그인 기능 업데이트 되었어?", "team": "Team 8"})
 
 ```
-
----
+<br>
 
 <h3>4. ✅ 체인을 도입한 이유 및 장점</h3>
 
