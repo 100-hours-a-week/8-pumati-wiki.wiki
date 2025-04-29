@@ -76,8 +76,7 @@ AWS의 ECS, Docker Swarm, 단순 컨테이너 배포와 같은 기존 솔루션�
 
 
 ## 2. 클러스터 아키텍처 및 구성도
-
-### 2.1 마스터/워커 노드 구성
+<img width="704" alt="image" src="https://github.com/user-attachments/assets/296e5493-0c33-4e5d-af75-ebca51edffea" />### 2.1 마스터/워커 노드 구성
 
 ### 2.2 각 노드의 역할, 배포된 서비스
 
