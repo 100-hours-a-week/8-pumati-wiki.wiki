@@ -260,24 +260,17 @@ projectSummary | Object | 프로젝트 요약 정보 (필수)
 
 ### 📥 입력 스키마
 
+
+- 아래 JSON파일 4번 백엔드에게 API POST요청함.
 ```json
 {
-  "count": 2,
-  "commentsData": [
-    {
-      "content": "정말 최고예요!",
-      "authorName": "김민선",
-      "authorNickname": "anna"
-    },
-    {
-      "content": "박하맛 박하사탕이라니..",
-      "authorName": "박효빈",
-      "authorNickname": "vicky"
-    }
-  ]
+"content" : "박하맛 박하사탕이라니..",
+"authorName" : "박효빈",
+"authorNickname" : "vicky"
 }
 
 ```
+
 
 필드명 | 타입 | 설명
 -- | -- | --
@@ -625,19 +618,9 @@ curl -X POST http://your-server/api/image/data \
 curl -X POST http://your-server/api/projects/12/ai-comments \
   -H "Content-Type: application/json" \
   -d '{
-        "count": 2,
-        "commentsData": [
-          {
-            "content": "정말 최고예요!",
-            "authorName": "김민선",
-            "authorNickname": "anna"
-          },
-          {
-            "content": "박하맛 박하사탕이라니..",
-            "authorName": "박호빈",
-            "authorNickname": "vicky"
-          }
-        ]
+          "content" : "박하맛 박하사탕이라니..",
+          "authorName" : "박효빈",
+          "authorNickname" : "vicky"
       }'
 
 ```
