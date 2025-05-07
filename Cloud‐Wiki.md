@@ -42,11 +42,12 @@
       - `10.x.1.0/24` → private-subnet-backend
       - `10.x.2.0/24` → private-subnet-db
 ### 보안그룹
-| 보안그룹 이름              | 대상 인스턴스       | 인바운드 규칙                                                              | 아웃바운드 |
-|---------------------------|----------------------|------------------------------------------------------------------|------------|
-| sg-public-frontend        | 프론트엔드 (웹 서버) | TCP 80, 443 → 0.0.0.0/0 <br> TCP 22 → 로컬 IP (예: 1.2.3.4/32)              | All        |
-| sg-public-backend         | 백엔드 (Spring 등)   | TCP 8080 → sg-public-frontend<br>TCP 22 → 로컬 IP (예: 1.2.3.4/32)          | All        |
-| sg-public-db              | DB (MySQL)           | TCP 3306 → sg-public-backend<br>TCP 22 → 로컬 IP (예: 1.2.3.4/32, 필요시)  | All        |
+| 보안그룹 이름           | 대상       | 인바운드 규칙                             | 아웃바운드 규칙                           |
+|------------------------|------------|-------------------------------------------|-------------------------------------------|
+| sg-pumati-frontend     | 프론트엔드 | SSH 22 → 개발자 IP <br> HTTP/HTTPS 80, 443 → 0.0.0.0/0 | 8080 → sg-pumati-backend |
+| sg-pumati-backend      | 백엔드 | SSH 22 → 개발자 IP <br> 8080(Nginx) → sg-pumati-frontend | 3306 → sg-pumati-db                   |
+| sg-pumati-db           | DB | 3306 → sg-pumati-backend<br>SSH 22 → 개발자 IP (필요 시) | DNS 53(UDP) → VPC DNS<br>NTP 123(UDP) ↔ 0.0.0.0/0 |
+
                
 ## GCP 공용 문서
 
