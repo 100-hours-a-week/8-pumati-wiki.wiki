@@ -1,4 +1,11 @@
 # 품앗이(Pumati) Cloud Wiki
+
+- [1. 클라우드 배포 단계](#1-클라우드-배포-단계)
+- [2. AWS 공용 문서](#2-aws-공용-문서)
+- [3. GCP 공용 문서](#3-gcp-공용-문서)
+- [4. 개발 가이드 라인](#4-개발-가이드-라인)
+
+
 ## 클라우드 배포 단계
 ### [1단계 : Big Bang 방식 수작업 배포 설계](클라우드-1단계-BigBang-배포)
 ### [2단계 : CI(지속적 통합) 파이프라인 구축 설계](클라우드-2단계-CI-파이프라인-구축-설계)
@@ -20,7 +27,7 @@
 |                      |               | pumati-prod-subnet-private-db-a           | private     | 10.2.2.0/24       | 
 
 ### VPC 및 Subnet CIDR 규칙 요약
-📌 가용 영역은 ap-northeast-2a로 고정하며 다중 AZ 구성은 고려 예정
+가용 영역은 ap-northeast-2a로 고정하며 다중 AZ 구성은 고려 예정
 1. VPC CIDR 규칙
    - 전체 CIDR 블록은 `10.x.0.0/16` 형식으로 사용
    - 두 번째 옥텟 `x`는 환경 구분용으로 사용:
@@ -34,8 +41,5 @@
       - `10.x.0.0/24` → public-subnet-frontend
       - `10.x.1.0/24` → private-subnet-backend
       - `10.x.2.0/24` → private-subnet-db
-
-✅ 이 규칙을 따라 VPC/서브넷 이름과 IP 대역을 명확히할 것
-
 
 ## GCP 공용 문서
