@@ -41,17 +41,7 @@
       - `10.x.0.0/24` → public-subnet-frontend
       - `10.x.1.0/24` → private-subnet-backend
       - `10.x.2.0/24` → private-subnet-db
-
-### 보안그룹
-| 보안그룹 이름                      | 소속 VPC             | 목적                               | 인바운드 규칙                                                              | 아웃바운드 규칙               |
-|-----------------------------------|-----------------------|------------------------------------|---------------------------------------------------------------------------|-------------------------------|
-| sg-pumati-shared-public-vpn       | pumati-shared-vpc     | OpenVPN 서버용                     | UDP 1194, SSH 22 → 로컬 IP만 허용 (예: 1.2.3.4/32)                         | All traffic (기본 허용)       |
-| sg-pumati-dev-public-web          | pumati-dev-vpc        | dev 프론트 (HTTP/HTTPS + SSH)      | TCP 80, 443 → 0.0.0.0/0<br>TCP 22 → 로컬 IP만 허용                        | All traffic (기본 허용)       |
-| sg-pumati-dev-private-backend     | pumati-dev-vpc        | dev 백엔드(Spring 등)              | TCP 8080, 22 → 퍼블릭 서브넷 SG에서만 허용                               | All traffic (기본 허용)       |
-| sg-pumati-dev-private-db          | pumati-dev-vpc        | dev DB(MySQL)                      | TCP 3306 → backend SG에서만 허용                                         | All traffic (기본 허용)       |
-| sg-pumati-prod-public-web         | pumati-prod-vpc       | prod 프론트 (서비스 전체 개방)     | TCP 22, 80, 443, 8080 등 필요 포트 전부 → 0.0.0.0/0                       | All traffic (기본 허용)       |
-| sg-pumati-prod-private-backend    | pumati-prod-vpc       | prod 백엔드(Spring 등)             | TCP 8080, 22 → 퍼블릭 서브넷 SG에서만 허용                               | All traffic (기본 허용)       |
-| sg-pumati-prod-private-db         | pumati-prod-vpc       | prod DB(MySQL)                     | TCP 3306 → backend SG에서만 허용                                         | All traffic (기본 허용)       |
+                            
 ## GCP 공용 문서
 제키~ 간단히 정리해주세요!
 
