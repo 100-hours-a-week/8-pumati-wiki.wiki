@@ -46,9 +46,33 @@
 |------------------------|------------|-------------------------------------------|-------------------------------------------|
 | sg-pumati-frontend     | 프론트엔드 | SSH 22 → 개발자 IP <br> HTTP/HTTPS 80, 443 → 0.0.0.0/0 | 8080 → sg-pumati-backend |
 | sg-pumati-backend      | 백엔드 | SSH 22 → 개발자 IP <br> 8080(Nginx) → sg-pumati-frontend | 3306 → sg-pumati-db                   |
-| sg-pumati-db           | DB | 3306 → sg-pumati-backend<br>SSH 22 → 개발자 IP (필요 시) | DNS 53(UDP) → VPC DNS<br>NTP 123(UDP) → 0.0.0.0/0 |
+| sg-pumati-db           | DB | SSH 22 → 개발자 IP(필요 시)<br>3306 → sg-pumati-backend | DNS 53(UDP) → VPC DNS<br>NTP 123(UDP) → 0.0.0.0/0 |
 
+1. sg-pumati-frontend
+   - 사용자의 브라우저 요청을 직접 받는 Nginx 프론트엔드 서버
+   - 인바운드 설정
+      - TCP 22 -> 개발자 IP : SSH 접속은 운영자만 가능해야 하므로 로컬 IP로 제한
+      - TCP 80, 443 -> 0.0.0.0/0 : HTTP/HTTPS는 전 세계에서 접근 가능해야 하므로 외부 전체에 개방 
+   - 아웃바운드 설정 
+      - TCP 8080 -> sg-pumati-backend : 백엔드 서버에 API 요청을 전달해야 하므로 허용
 
+2. sg-pumati-backend
+   - 내부 비즈니스 로직을 처리하는 Spring 등의 백엔드 서버
+   - 인바운드 설정
+      - TCP 22 -> 개발자 IP : SSH 접속은 로컬 운영자만 허용
+      - TCP 8080 -> sg-pumati-frontend : 프론트엔드에서 오는 요청만 수용
+   - 아웃바운드 설정
+      - TCP 3306 -> sg-pumati-db : 데이터베이스에 접근해 정보를 조회/저장해야 하므로 허용
+
+3. sg-pumati-db
+![ChatGPT Image 2025년 5월 7일 오전 11_37_22](https://github.com/user-attachments/assets/cb03ebf6-d9bc-4db8-8838-71d1f984fb83)
+   - MySQL 데이터베이스 서버
+   - 인바운드 설정
+      - TCP 22 -> 개발자 IP (선택적) : 수동 작업 필요 시만 열기 (왠만하면 닫을 것)
+      - TCP 3306 -> sg-pumati-backend : 백엔드 서버에서 오는 DB 요청만 수용
+   - 아웃바운드 설정
+      - UDP 53 -> VPC DNS : 도메인 이름 해석을 위한 DNS 요청
+      - UDP 123 -> 0.0.0.0/0 : 시간 동기화를 위한 NTP 요청
 
                
 ## GCP 공용 문서
