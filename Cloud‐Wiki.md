@@ -51,31 +51,30 @@
 1. sg-pumati-frontend
    - 사용자의 요청을 받는 Nginx 프론트엔드 서버
    - 인바운드 설정
-      - TCP 22 -> 개발자 IP : SSH 접속은 운영자만 가능해야 하므로 로컬 IP로 제한
-      - TCP 80, 443 -> 0.0.0.0/0 : HTTP/HTTPS는 전 세계에서 접근 가능해야 하므로 외부 전체에 개방 
+      - TCP 22 → 개발자 IP : SSH 접속은 운영자만 가능해야 하므로 로컬 IP로 제한
+      - TCP 80, 443 → 0.0.0.0/0 : HTTP/HTTPS는 전 세계에서 접근 가능해야 하므로 외부 전체에 개방 
    - 아웃바운드 설정 
-      - TCP 8080 -> sg-pumati-backend : 백엔드 서버에 API 요청을 전달해야 하므로 허용
+      - TCP 8080 → sg-pumati-backend : 백엔드 서버에 API 요청을 전달해야 하므로 허용
 
 2. sg-pumati-backend
    - Spring 백엔드 서버
    - 인바운드 설정
-      - TCP 22 -> 개발자 IP : SSH 접속은 로컬 운영자만 허용
-      - TCP 8080 -> sg-pumati-frontend : 프론트엔드에서 오는 요청만 수용
+      - TCP 22 → 개발자 IP : SSH 접속은 로컬 운영자만 허용
+      - TCP 8080 → sg-pumati-frontend : 프론트엔드에서 오는 요청만 수용
    - 아웃바운드 설정
-      - TCP 3306 -> sg-pumati-db : 데이터베이스에 접근해 정보를 조회/저장해야 하므로 허용
+      - TCP 3306 → sg-pumati-db : 데이터베이스에 접근해 정보를 조회/저장해야 하므로 허용
 
 3. sg-pumati-db
    - MySQL 데이터베이스 서버
    - 인바운드 설정
-      - TCP 22 -> 개발자 IP (선택적) : 수동 작업 필요 시만 열기 (왠만하면 닫을 것)
-      - TCP 3306 -> sg-pumati-backend : 백엔드 서버에서 오는 DB 요청만 수용
+      - TCP 22 → 개발자 IP (선택적) : 수동 작업 필요 시만 열기 (왠만하면 닫을 것)
+      - TCP 3306 → sg-pumati-backend : 백엔드 서버에서 오는 DB 요청만 수용
    - 아웃바운드 설정
-      - UDP 53 -> VPC DNS : 도메인 이름 해석을 위한 DNS 요청
-      - UDP 123 -> 0.0.0.0/0 : 시간 동기화를 위한 NTP 요청
+      - UDP 53 → VPC DNS : 도메인 이름 해석을 위한 DNS 요청
+      - UDP 123 → 0.0.0.0/0 : 시간 동기화를 위한 NTP 요청
 
                
 ## GCP 공용 문서
-
-
+Edit
 ## 개발 가이드 라인
-### GCP AI 이미지 처리
+### S3 Pre-signed URL
