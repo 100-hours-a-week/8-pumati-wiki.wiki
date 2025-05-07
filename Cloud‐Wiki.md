@@ -22,18 +22,18 @@
 ### VPC 및 Subnet CIDR 규칙 요약
 📌 가용 영역은 ap-northeast-2a로 고정하며 다중 AZ 구성은 고려 예정
 1. VPC CIDR 규칙
- - 전체 CIDR 블록은 `10.x.0.0/16` 형식으로 사용
- - 두 번째 옥텟 `x`는 환경 구분용으로 사용:
-  - `10.0.0.0/16` → shared VPC
-  - `10.1.0.0/16` → dev VPC
-  - `10.2.0.0/16` → prod VPC
+   - 전체 CIDR 블록은 `10.x.0.0/16` 형식으로 사용
+   - 두 번째 옥텟 `x`는 환경 구분용으로 사용:
+      - `10.0.0.0/16` → shared VPC
+      - `10.1.0.0/16` → dev VPC
+      - `10.2.0.0/16` → prod VPC
 
 2. Subnet CIDR 규칙
- - 각 VPC의 Subnet은 `/24` 블록으로 분할
- - 세 번째 옥텟은 목적별 리소스에 따라 고정:
-  - `10.x.0.0/24` → public-subnet-frontend
-  - `10.x.1.0/24` → private-subnet-backend
-  - `10.x.2.0/24` → private-subnet-db
+   - 각 VPC의 Subnet은 `/24` 블록으로 분할
+   - 세 번째 옥텟은 목적별 리소스에 따라 고정:
+      - `10.x.0.0/24` → public-subnet-frontend
+      - `10.x.1.0/24` → private-subnet-backend
+      - `10.x.2.0/24` → private-subnet-db
 
 ✅ 이 규칙을 따라 VPC/서브넷 이름과 IP 대역을 명확히할 것
 
