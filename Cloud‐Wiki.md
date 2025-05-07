@@ -27,7 +27,6 @@
 |                      |               | pumati-prod-subnet-private-backend-a      | private     | 10.2.1.0/24       | 
 |                      |               | pumati-prod-subnet-private-db-a           | private     | 10.2.2.0/24       | 
 
-### VPC 및 Subnet CIDR 규칙
 1. VPC CIDR 규칙
    - 전체 CIDR 블록은 `10.x.0.0/16` 형식으로 사용
    - 두 번째 옥텟 `x`는 환경 구분용으로 사용:
@@ -41,12 +40,15 @@
       - `10.x.0.0/24` → public-subnet-frontend
       - `10.x.1.0/24` → private-subnet-backend
       - `10.x.2.0/24` → private-subnet-db
+
 ### 보안그룹
 | 보안그룹 이름           | 대상       | 인바운드 규칙                             | 아웃바운드 규칙                           |
 |------------------------|------------|-------------------------------------------|-------------------------------------------|
 | sg-pumati-frontend     | 프론트엔드 | SSH 22 → 개발자 IP <br> HTTP/HTTPS 80, 443 → 0.0.0.0/0 | 8080 → sg-pumati-backend |
 | sg-pumati-backend      | 백엔드 | SSH 22 → 개발자 IP <br> 8080(Nginx) → sg-pumati-frontend | 3306 → sg-pumati-db                   |
-| sg-pumati-db           | DB | 3306 → sg-pumati-backend<br>SSH 22 → 개발자 IP (필요 시) | DNS 53(UDP) → VPC DNS<br>NTP 123(UDP) ↔ 0.0.0.0/0 |
+| sg-pumati-db           | DB | 3306 → sg-pumati-backend<br>SSH 22 → 개발자 IP (필요 시) | DNS 53(UDP) → VPC DNS<br>NTP 123(UDP) → 0.0.0.0/0 |
+
+
 
                
 ## GCP 공용 문서
