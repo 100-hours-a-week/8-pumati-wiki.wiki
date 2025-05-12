@@ -4,9 +4,8 @@
 - [2. 시스템 구성 및 아키텍처 흐름](#2-시스템-구성-및-아키텍처-흐름)
 - [3. 도입 배경 및 기술 스택 선정 이유](#3-도입-배경-및-기술-스택-선정-이유)
 - [4. 설치 및 배포 방법](#4-설치-및-배포-방법)
-- [5. 상세 배포 절차](#5-상세-배포-절차)
-- [6. 한계 분석](#6-한계-분석)
-- [7. 향후 개선 방향](#7-향후-개선-방향)
+- [5. 한계 분석](#6-한계-분석)
+- [6. 향후 개선 방향](#7-향후-개선-방향)
 
 ## 1. 개요
 
@@ -85,229 +84,28 @@ Big Bang 방식의 수작업 배포 전략을 채택하게 된 기술적·운영
     - 비동기 API로 AWS 백엔드와 통신
 
 ### 3-2. Nginx 선정 이유
+서비스 초기 단계에서 EC2 인스턴스에 프론트엔드와 백엔드 + DB를 배포하면서도, 보안과 구조 분리를 모두 확보해야 했기 때문에 Nginx는 필수적인 선택.
+Reverse Proxy, HTTPS 처리, 정적 자산 서빙 등 웹 인프라 운영에 필요한 기능을 모두 갖춘 경량 웹 서버로,
+오픈소스 기반이라 별도의 라이선스 비용 없이도 안정적으로 운영할 수 있음.
 
-# 4. 설치 및 배포 방법
+- HTTPS 종단 보안 처리 (Let's Encrypt 적용)
+    - 무료 공개 인증기관인 Let's Encrypt를 통해 TLS 인증서를 발급받아 적용, 모든 트래픽을 HTTPS(443 포트)로 암호화
+    - 자동 갱신 스크립트를 구성하여 운영자의 인증서 관리 부담을 줄이고, 보안성 유지
 
-## 4-1. EC2-1: 프론트
+- 리버스 프록시로 역할 분리
+    - /api 경로는 서버의 8080 포트로, / 경로는 프론트엔드(Next.js)의 3000 포트로 명확히 분리된 요청 처리 흐름 구성
+    - 프론트와 백엔드를 하나의 도메인에서 통합적으로 서비스하면서도 내부 로직은 분리된 구조 유지
 
-```bash
-# 시스템 업데이트
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y curl unzip net-tools htop
+- 정적 자산 서빙 및 캐싱 최적화
+    - 빌드된 프론트엔드의 CSS/JS/이미지 파일 등을 효율적으로 서빙
+    - 브라우저 캐싱 정책을 적용하여 반복 요청에 대한 응답 속도 개선
 
-# Node.js 설치
-curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-sudo apt install -y nodejs
+→  Nginx는 보안, 서비스 분리, 정적 서빙, 그리고 운영 편의성까지 고려된 핵심 컴포넌트로, Let's Encrypt와 함께 초기 배포 및 확장 전략에 효과적인 선택.
 
-# 코드 전송 (로컬에서 실행)
-scp -r -i ~/.ssh/my-key.pem ./frontend/ ubuntu@{EC2-1-IP}:~/frontend/
+## 4. 실전 배포 워크플로우
+해당 항목은 아래 문서로 분리되어 있음.
 
-# 빌드 및 실행
-cd ~/frontend
-cp .env.production .env.local
-npm install && npm run build
-nohup npm run start > frontend.log 2>&1 &
-```
-
----
-
-## 4-2. EC2-2: 백엔드 + PostgreSQL
-
-```bash
-# 시스템 업데이트
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y curl unzip net-tools htop
-
-# Java, PostgreSQL 설치
-sudo apt install openjdk-17-jdk postgresql postgresql-contrib -y
-sudo systemctl enable postgresql && sudo systemctl start postgresql
-
-# PostgreSQL 초기화
-sudo -u postgres psql
-# CREATE DATABASE backend_db;
-# CREATE USER backend_user WITH PASSWORD 'backend_password';
-# GRANT ALL PRIVILEGES ON DATABASE backend_db TO backend_user;
-
-# 코드 전송 (로컬에서 실행)
-scp -r -i ~/.ssh/my-key.pem ./backend/ ubuntu@{EC2-2-IP}:~/backend/
-
-# 빌드 및 실행
-cd ~/backend
-./gradlew clean build
-nohup java -jar build/libs/myapp.jar --spring.profiles.active=prod > backend.log 2>&1 &
-```
-
----
-
-## 4-3. AI 서버 (GCP 인스턴스, DB 없음)
-
-```bash
-# 시스템 업데이트
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y curl unzip net-tools htop python3 python3-pip
-
-# 코드 전송 (로컬에서 실행)
-scp -r -i ~/.ssh/my-key.pem ./ai/ ubuntu@{GCP-IP}:~/ai/
-
-# FastAPI 서버 실행
-cd ~/ai
-pip install -r requirements.txt
-nohup python3 app.py > ai.log 2>&1 &
-```
-✅ 참고:
-
-AI 서버는 GCP 인스턴스에서 실행되며, 자체 DB는 없고 연산 결과(예: 이미지)는 AWS S3에 업로드됨.
-AI 서버는 백엔드 API의 요청을 받아 inference 결과만 반환하는 역할을 함.
-
----
-
-## 4-4. 배포 절차 설명서
-
-1. 담당자 역할 및 책임
-
-| 역할 | 담당자 | 주요 책임 | 필요 권한 |
-|------|--------|---------|----------|
-| 배포 책임자 | 클라우드 엔지니어 | 전체 배포 프로세스 조율, 최종 승인 | 모든 EC2 SSH 접근, AWS 콘솔 |
-| 프론트엔드 배포 | 프론트엔드 개발자 | EC2-1 배포, 프론트엔드 코드 빌드 및 실행 | EC2-1 SSH 접근 |
-| 백엔드 배포 | 백엔드 개발자 | EC2-2 배포, 백엔드 코드 빌드 및 실행, DB 관리 | EC2-2 SSH 접근 |
-| AI 서버 배포 | AI 개발자 | EC2-3 배포, AI 모델 및 서버 코드 실행 | EC2-3 SSH 접근 |
-
-2. 배포 일정 및 소요 시간
-
-| 단계 | 구체적 작업 내용 | 예상 소요 시간 | 담당자 |
-|------|----------------|--------------|--------|
-| 배포 공지 | 팀 채널에 배포 일정 및 내용 안내 | 5분 | 클라우드 엔지니어 |
-| DB 백업 | PostgreSQL 데이터 덤프 생성 및 백업 저장 | 5분 | 백엔드 개발자 |
-| 코드 빌드 준비 | 코드 패키징 및 환경변수 설정 확인 | 5분 | 모든 개발자 |
-| 각 서버 배포 | 3개 EC2에 병렬로 코드 전송 및 빌드 수행 | 10분 | 각 담당 개발자 |
-| 서비스 재시작 | 각 서버 프로세스 재시작 및 구동 확인 | 5분 | 각 담당 개발자 |
-| 배포 검증 | 주요 기능 테스트 및 모니터링 | 10분 | 모든 개발자 |
-| **총 소요 시간** | **전체 배포 프로세스 (병렬 작업 포함)** | **약 20-25분** | - |
-
----
-
-## 4-5. 배포 체크리스트
-
-1. 사전 준비 체크
-
-- [ ] 소스코드 SCP 전송 완료 (모든 서버)
-- [ ] 환경변수 설정 완료 (`.env.local`, `application.yml` 등)
-- [ ] 배포 전 DB 백업 완료
-
-2. 배포 과정 체크
-
-- [ ] Build 성공 및 실행 완료
-- [ ] 각 서버 프로세스 정상 실행 여부 확인 (`ps -ef | grep [프로세스명]`)
-- [ ] 서비스 포트 LISTEN 상태 확인 (`netstat -tuln | grep [포트번호]`)
-
-3. 배포 후 검증 체크
-
-- [ ] 프론트엔드 페이지 로딩 테스트 (브라우저 접속)
-- [ ] API 엔드포인트 접속 테스트 (`curl` 또는 Postman 사용)
-- [ ] 각 서버의 DB 접속 및 쿼리 실행 테스트
-- [ ] 주요 기능 동작 확인 (로그인, 데이터 조회, AI 모델 추론 등)
-- [ ] 네트워크 연결성 확인 (서버 간 통신 테스트)
-
-4. 롤백 준비 체크
-
-- [ ] 이전 버전 소스코드 백업 유지
-- [ ] 롤백용 실행 스크립트 준비 완료
-- [ ] 롤백 책임자 지정
-
----
-
-# 5. 상세 배포 절차
-
-## 5-1. 배포 전 준비
-
-- 클라우드 담당자는 디스코드 채널에 배포 시작 공지
-- 백엔드 개발자는 PostgreSQL 백업을 수행
-
-1. 클라우드 담당자는 디스코드 채널에 배포 시작 공지
-2. 백엔드, ai 개발자는 PostgreSQL 백업 실행
-   ```bash
-   # EC2-2 서버에서 실행
-   pg_dump -U backend_user -d backend_db -f /tmp/backup_$(date +%Y%m%d).sql
-   
-   # 백업 파일을 로컬 개발 환경으로 다운로드
-   scp -i ~/.ssh/my-key.pem ubuntu@{EC2-2-IP}:/tmp/backup_$(date +%Y%m%d).sql ./backups/
-   
-   # AWS S3에 백업 파일 업로드 (장기 보관용)
-   aws s3 cp /tmp/backup_$(date +%Y%m%d).sql s3://mycompany-db-backups/
-   ```
-3. 백엔드, ai 개발자는 데이터베이스 스키마 변경 사항 검토
-   ```bash
-   # 스키마 변경이 필요한 경우 마이그레이션 스크립트 준비
-   cat > /tmp/migration_$(date +%Y%m%d).sql << EOF
-   -- 스키마 변경 SQL 구문
-   ALTER TABLE users ADD COLUMN last_login TIMESTAMP;
-   -- 기타 변경 사항
-   EOF
-   ```
-4. 각 개발자는 자신의 코드 최종 점검 및 패키징
-
-## 5-2. 프론트엔드 배포(EC2-1)
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-1-IP}` | 프론트엔드 개발자 | 1분 |
-| 기존 프로세스 종료 | `ps -ef \| grep node \| grep -v grep \| awk '{print $2}' \| xargs kill -9` | 프론트엔드 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./frontend/ ubuntu@{EC2-1-IP}:~/frontend/` | 프론트엔드 개발자 | 2분 |
-| 환경변수 설정 | `cp .env.production .env.local` | 프론트엔드 개발자 | 1분 |
-| 빌드 및 실행 | `cd ~/frontend && npm install && npm run build && nohup npm run start > frontend.log 2>&1 &` | 프론트엔드 개발자 | 3분 |
-| **다운타임** | - | - | **약 5분** |
-
-## 5-3. 백엔드 배포(EC2-2)
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-2-IP}` | 백엔드 개발자 | 1분 |
-| DB 서비스 확인 | `sudo systemctl status postgresql` | 백엔드 개발자 | 1분 |
-| DB 마이그레이션 실행 | `psql -U backend_user -d backend_db -f /tmp/migration_$(date +%Y%m%d).sql` | 백엔드 개발자 | 2분 |
-| 기존 프로세스 종료 | `ps -ef \| grep java \| grep -v grep \| awk '{print $2}' \| xargs kill -15` | 백엔드 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./backend/ ubuntu@{EC2-2-IP}:~/backend/` | 백엔드 개발자 | 2분 |
-| 빌드 | `cd ~/backend && ./gradlew clean build` | 백엔드 개발자 | 2-3분 |
-| 실행 | `nohup java -jar build/libs/myapp.jar --spring.profiles.active=prod > backend.log 2>&1 &` | 백엔드 개발자 | 1분 |
-| DB 연결 확인 | `tail -f backend.log | grep "Database connection"` | 백엔드 개발자 | 1분 |
-| **다운타임** | - | - | **약 45초** |
-
-## 5-4. AI 서버 배포(GCP)
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| SSH 접속 | `ssh -i ~/.ssh/my-key.pem ubuntu@{EC2-3-IP}` | AI 개발자 | 1분 |
-| DB 서비스 확인 | `sudo systemctl status postgresql` | AI 개발자 | 1분 |
-| DB 마이그레이션 실행 | `psql -U ai_user -d ai_db -f /tmp/ai_migration_$(date +%Y%m%d).sql` | AI 개발자 | 2분 |
-| 기존 프로세스 종료 | `ps -ef \| grep python \| grep -v grep \| awk '{print $2}' \| xargs kill -15` | AI 개발자 | 1분 |
-| 코드 전송 | `scp -r -i ~/.ssh/my-key.pem ./ai/ ubuntu@{EC2-3-IP}:~/ai/` | AI 개발자 | 1-2분 |
-| 의존성 설치 | `cd ~/ai && pip install -r requirements.txt` | AI 개발자 | 1-2분 |
-| 실행 | `nohup python3 app.py > ai.log 2>&1 &` | AI 개발자 | 1분 |
-| DB 연결 확인 | `tail -f ai.log | grep "Database"` | AI 개발자 | 1분 |
-| **다운타임** | - | - | **약 30초** |
-
-## 5-5. 배포 검증
-
-| 검증 항목 | 방법 | 담당자 | 소요 시간 |
-|----------|------|--------|----------|
-| 프론트엔드 접속 | 웹브라우저로 서비스 URL 접속 | 클라우드 엔지니어 | 1분 |
-| 백엔드 API 테스트 | 주요 API 엔드포인트 호출 테스트 | 백엔드 개발자 | 3분 |
-| DB 연결 확인 | 백엔드 로그 확인, 간단한 CRUD 테스트 | 백엔드 개발자 | 2분 |
-| AI 기능 테스트 | AI 추론 API 호출 테스트 | AI 개발자 | 3분 |
-| 통합 기능 테스트 | E2E 테스트 시나리오 실행 | 클라우드 엔지니어 | 5분 |
-
-## 5-6. 롤백 계획 (문제 발생 시)
-
-| 단계 | 명령어/작업 | 담당자 | 소요 시간 |
-|------|------------|--------|----------|
-| 문제 발견 시 보고 | 디스코드 채널에 문제 내용 공유 | 문제 발견자 | 즉시 |
-| 백엔드 DB 백업 복구 준비 | `scp -i ~/.ssh/my-key.pem ./backups/backend_backup_$(date +%Y%m%d).sql ubuntu@{EC2-2-IP}:/tmp/` | 백엔드 개발자 | 2분 |
-| AI DB 백업 복구 준비 | `scp -i ~/.ssh/my-key.pem ./backups/ai_backup_$(date +%Y%m%d).sql ubuntu@{EC2-3-IP}:/tmp/` | AI 개발자 | 2분 |
-| 백엔드 DB 복구 | `psql -U backend_user -d backend_db -f /tmp/backend_backup_$(date +%Y%m%d).sql` | 백엔드 개발자 | 5분 |
-| AI DB 복구 | `psql -U ai_user -d ai_db -f /tmp/ai_backup_$(date +%Y%m%d).sql` | AI 개발자 | 5분 |
-| 이전 버전 재배포 | 각 서버별 이전 버전 재배포 | 각 담당 개발자 | 15-20분 |
-
-- 이전 버전 소스코드 재배포
-- 예상 복구 소요 시간: 15~20분
+👉 [1단계: 빅뱅 배포 워크플로우](빅뱅-배포-워크플로우)
 
 ## 5-7. 데이터베이스 관리 상세 절차
 
