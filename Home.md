@@ -105,4 +105,4 @@
 - [Frontend Wiki 바로가기](Frontend‐Wiki)
 - [Backend Wiki 바로가기](Backend‐Wiki)
 - [Cloud Wiki 바로가기](Cloud‐Wiki)
-- [AI Wiki 바로가기](AI-Wiki)
+- [AI Wiki 바로가기](AI‐Wiki)
