@@ -21,9 +21,9 @@
 | VPC 이름              | VPC CIDR      | Subnet 이름                     | Subnet 타입  | Subnet CIDR       | 
 |----------------------|---------------|--------------------------------|-------------|-------------------|
 | pumati-shared-vpc    | 10.0.0.0/16   | pumati-shared-subnet-public-a             | public      | 10.0.0.0/24       | 
-| pumati-dev-vpc       | 10.1.0.0/16   | pumati-dev-subnet-public-frontend-a       | public      | 10.1.0.0/24       | 
-|                      |               | pumati-dev-subnet-private-backend-a       | private     | 10.1.1.0/24       | 
-|                      |               | pumati-dev-subnet-private-db-a            | private     | 10.1.2.0/24       | 
+| pumati-dev-vpc       | 10.10.0.0/16  | pumati-dev-subnet-public-frontend-a       | public      | 10.10.0.0/24      | 
+|                      |               | pumati-dev-subnet-private-backend-a       | private     | 10.10.1.0/24      | 
+|                      |               | pumati-dev-subnet-private-db-a            | private     | 10.10.2.0/24      | 
 | pumati-prod-vpc      | 10.2.0.0/16   | pumati-prod-subnet-public-frontend-a      | public      | 10.2.0.0/24       | 
 |                      |               | pumati-prod-subnet-private-backend-a      | private     | 10.2.1.0/24       | 
 |                      |               | pumati-prod-subnet-private-db-a           | private     | 10.2.2.0/24       | 
