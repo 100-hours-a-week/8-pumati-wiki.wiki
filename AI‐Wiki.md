@@ -17,6 +17,10 @@
 <br>
 
 # 2. AI 작업 페이지: [AI repository](https://github.com/100-hours-a-week/8-pumati-ai)
+
+<br>
+
+# 3. AI 추후 개발 계획
 ## V2 배포 기준
 ### 💬 챗봇
 **✅ ~ 06/05**
