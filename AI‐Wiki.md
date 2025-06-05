@@ -22,7 +22,7 @@
 
 # 3. AI 추후 개발 계획
 ## V2 배포 기준
-### 💬 챗봇
+### 💬 챗봇 [# 86](https://github.com/orgs/100-hours-a-week/projects/132/views/4?sliceBy%5Bvalue%5D=sunnyanna0&pane=issue&itemId=112308987&issue=100-hours-a-week%7C8-pumati-ai%7C86)
 **✅ ~ 06/05**
 - [x] 데이터 전처리 개선: 유사도 높이기 위한 청킹/벡터 구조 정리  
 - [x] 커밋/PR/README 등 문서별 비중 조정 설계  
