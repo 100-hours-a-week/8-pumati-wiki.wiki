@@ -26,7 +26,7 @@
 
 #### Figma
 - [Figjam](https://www.figma.com/board/NAOWrVZoBorF0dU5Ffwp8H/Untitled?node-id=0-1&p=f&t=kjhTnNqiqJDdS5my-0)
-- [Figma](https://www.figma.com/design/SwkbbTDC9QHACzvY0iljz8/KTB_log?node-id=2273-540548&p=f&t=K9tOGfkJwgJYuFnB-0
+- [Figma](https://www.figma.com/design/SwkbbTDC9QHACzvY0iljz8/KTB_log?node-id=2273-540548&p=f&t=K9tOGfkJwgJYuFnB-0)
 
 #### Retrospective
-- [KPT Retrospective](#)
+- [KPT Retrospective](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/KPT-Retrospective)
