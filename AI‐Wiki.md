@@ -27,4 +27,4 @@
 6/5(목) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/6-5(%EB%AA%A9)-PL-%EC%A3%BC%EA%B0%84-%EB%B3%B4%EA%B3%A0) | o 
 6/10(화) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](.) | o
 6/17(화) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](https://www.notion.so/Alex-PL-215c74ec6b068074b5b0e6fbba1708c7) | o
-6/24(화) | [V3 뱃지기능, 챗봇기능 PL 주간 보고](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/6.24(%ED%99%94)%E2%80%90V3-%EB%B1%83%EC%A7%80%EA%B8%B0%EB%8A%A5,-%EC%B1%97%EB%B4%87%EA%B8%B0%EB%8A%A5-PL-%EC%A3%BC%EA%B0%84-%EB%B3%B4%EA%B3%A0) |
+6/24(화) | [V3 뱃지기능, 챗봇기능 PL 주간 보고](https://github.com/100-hours-a-week/8-pumati-wiki/wiki/6.24(%ED%99%94)%E2%80%90V3-%EB%B1%83%EC%A7%80%EA%B8%B0%EB%8A%A5,-%EC%B1%97%EB%B4%87%EA%B8%B0%EB%8A%A5-PL-%EC%A3%BC%EA%B0%84-%EB%B3%B4%EA%B3%A0) | o
