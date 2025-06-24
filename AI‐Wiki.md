@@ -20,7 +20,15 @@
 
 <br>
 
-# 3. AI 추후 개발 계획
+# 3. AI 추후 개발 계획(PL미팅 보고)
+
+날짜 | 링크 | 확인
+-- | -- | --
+6/5(목) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](.) | o 
+6/10(화) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](.) | o
+6/17(화) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](.) | o
+6/24(화) | [V2 뱃지기능, 챗봇기능 PL 주간 보고](.)
+
 ## V2 배포 기준
 ### 💬 챗봇 [# 86](https://github.com/orgs/100-hours-a-week/projects/132/views/4?sliceBy%5Bvalue%5D=sunnyanna0&pane=issue&itemId=112308987&issue=100-hours-a-week%7C8-pumati-ai%7C86)
 
