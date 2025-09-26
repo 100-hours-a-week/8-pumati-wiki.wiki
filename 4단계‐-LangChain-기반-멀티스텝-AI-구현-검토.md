@@ -56,8 +56,6 @@ Vector DB | Chroma | 문서 벡터 저장 및 검색
 ### 3. 🧪 구현 코드 일부 (요약)
 
 ```python
-python
-복사편집
 from langchain.embeddings import HuggingFaceEmbeddings
 from langchain.vectorstores import Chroma
 from langchain.llms import HuggingFaceHub
