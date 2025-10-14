@@ -5,7 +5,7 @@
 
 <br />
 
-## 설계 단계
+## 설계 문서
 
 ### [기술 검토 및 선정](https://www.notion.so/juintination/1dd86f3c096e809181e0da937f9dde1c)
 
