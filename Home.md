@@ -61,8 +61,8 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | React, TypeScript |
-| Backend | Spring Boot, JWT |
+| Frontend | Next.js, TypeScript |
+| Backend | Spring Boot, JAVA21 |
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 | Etc | Figma, Figjam, Discord |
 
